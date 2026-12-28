@@ -223,6 +223,12 @@ body {
   line-height: 1.55;
   resize: vertical;
 }
+/* The words as long as they are, so a typo at the end is not under a scroll. */
+.rq textarea.words {
+  field-sizing: content;
+  min-height: 157px;
+  max-height: 60vh;
+}
 .rq textarea.input.code {
   font: 400 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow-wrap: anywhere;
@@ -293,6 +299,17 @@ body {
   text-decoration: underline;
   text-underline-offset: 3px;
   padding: 6px 0;
+}
+
+/* A button that says Copied keeps its place and its width. */
+.rq .label {
+  display: inline-grid;
+}
+.rq .label > span {
+  grid-area: 1 / 1;
+}
+.rq .gone {
+  visibility: hidden;
 }
 
 /* Send, write, keep: one column */
@@ -394,6 +411,9 @@ body {
   margin-top: 0;
 }
 .rq .note .as-link {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
   font-size: 14.5px;
   padding: 0;
 }
@@ -616,8 +636,24 @@ body {
   margin-top: 24px;
   scroll-margin-top: 16px;
 }
-.rq .add-box .as-link {
+.rq :is(.add-box, .edit) .as-link {
   justify-self: center;
+}
+.rq .your-own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  align-items: center;
+  margin-top: 10px;
+}
+.rq .your-own > span {
+  flex: 0 0 100%;
+}
+.rq .for-them {
+  margin-top: 20px;
+}
+.rq .for-them .icon {
+  color: var(--blue);
 }
 .rq .choices {
   display: grid;
@@ -730,9 +766,6 @@ body {
 }
 .rq .how-signed dd a {
   color: var(--link);
-}
-.rq .take-down .as-link {
-  margin-right: 18px;
 }
 .rq .after {
   margin-top: 22px;

@@ -50,16 +50,8 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
   const chunksRef = useRef<Blob[]>([])
 
   const [status, setStatus] = useState<
-    | 'idle'
-    | 'requesting'
-    | 'ready'
-    | 'recording'
-    | 'recorded'
-    | 'uploading'
-    | 'uploaded'
-    | 'upload-failed'
-    | 'error'
-  >('idle')
+    'idle' | 'requesting' | 'ready' | 'recording' | 'recorded' | 'uploading' | 'uploaded' | 'upload-failed' | 'error'
+  >(openCameraOnMount ? 'requesting' : 'idle')
   const [error, setError] = useState<string | null>(null)
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null)
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null)
@@ -115,7 +107,9 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
       console.error('Camera access error:', err)
       // Inside the WhatsApp and Instagram browsers the camera is usually blocked
       // outright, and no permission prompt was ever shown to grant.
-      setError('No camera here. If you opened this inside another app, open it in your browser instead, or just write a few words.')
+      setError(
+        'No camera here. If you opened this inside another app, open it in your browser instead, or just write a few words.'
+      )
       setStatus('error')
     }
   }, [])
@@ -211,7 +205,11 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
       // with an explicit type pins the part's Content-Type to what it actually
       // is, whatever the browser would have guessed.
       const recordedType = recordedBlob.type.startsWith('video/') ? recordedBlob.type : 'video/webm'
-      const filename = recordedType.includes('mp4') ? 'video.mp4' : recordedType.includes('quicktime') ? 'video.mov' : 'video.webm'
+      const filename = recordedType.includes('mp4')
+        ? 'video.mp4'
+        : recordedType.includes('quicktime')
+        ? 'video.mov'
+        : 'video.webm'
       const videoFile = new File([recordedBlob], filename, { type: recordedType })
 
       const formData = new FormData()
@@ -321,21 +319,7 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
           mb: 2
         }}
       >
-        {status === 'idle' && openCameraOnMount && (
-          <Box
-            sx={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <CircularProgress sx={{ color: 'white' }} />
-          </Box>
-        )}
-
-        {status === 'idle' && !openCameraOnMount && (
+        {status === 'idle' && (
           <Box
             sx={{
               position: 'absolute',
@@ -382,52 +366,53 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
         />
 
         {/* Recorded/uploaded video playback */}
-        {(status === 'recorded' || status === 'uploading' || status === 'uploaded' || status === 'upload-failed') && recordedUrl && (
-          <video
-            ref={playbackRef}
-            // Once uploaded, prefer the hosted copy: it is a real HTTP resource,
-            // so the browser can range-request the end and work out the length.
-            src={uploadedVideoUrl || recordedUrl}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'contain',
-              backgroundColor: '#000'
-            }}
-            controls
-            playsInline
-            // MediaRecorder writes webm with no duration in the header, so the
-            // element reports Infinity and will not seek or play. Seeking past
-            // the end forces the browser to measure it. The timeout matters: if
-            // the seek is refused the position must still come back to zero,
-            // otherwise playback sits at the end and the play button does nothing.
-            onError={() => {
-              const el = playbackRef.current
-              console.error('Playback error', el?.error?.code, el?.error?.message, el?.currentSrc)
-              setError('Could not play that back. The recording was still saved.')
-            }}
-            onLoadedMetadata={() => {
-              const el = playbackRef.current
-              console.log('Playback metadata: duration', el?.duration, 'src', el?.currentSrc)
-              if (!el || el.duration !== Infinity) return
-              const reset = () => {
-                try {
-                  el.currentTime = 0
-                } catch {
-                  /* nothing more to do */
+        {(status === 'recorded' || status === 'uploading' || status === 'uploaded' || status === 'upload-failed') &&
+          recordedUrl && (
+            <video
+              ref={playbackRef}
+              // Once uploaded, prefer the hosted copy: it is a real HTTP resource,
+              // so the browser can range-request the end and work out the length.
+              src={uploadedVideoUrl || recordedUrl}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                backgroundColor: '#000'
+              }}
+              controls
+              playsInline
+              // MediaRecorder writes webm with no duration in the header, so the
+              // element reports Infinity and will not seek or play. Seeking past
+              // the end forces the browser to measure it. The timeout matters: if
+              // the seek is refused the position must still come back to zero,
+              // otherwise playback sits at the end and the play button does nothing.
+              onError={() => {
+                const el = playbackRef.current
+                console.error('Playback error', el?.error?.code, el?.error?.message, el?.currentSrc)
+                setError('Could not play that back. The recording was still saved.')
+              }}
+              onLoadedMetadata={() => {
+                const el = playbackRef.current
+                console.log('Playback metadata: duration', el?.duration, 'src', el?.currentSrc)
+                if (!el || el.duration !== Infinity) return
+                const reset = () => {
+                  try {
+                    el.currentTime = 0
+                  } catch {
+                    /* nothing more to do */
+                  }
                 }
-              }
-              el.addEventListener('seeked', reset, { once: true })
-              el.addEventListener('durationchange', reset, { once: true })
-              try {
-                el.currentTime = 1e101
-              } catch {
-                reset()
-              }
-              window.setTimeout(reset, 800)
-            }}
-          />
-        )}
+                el.addEventListener('seeked', reset, { once: true })
+                el.addEventListener('durationchange', reset, { once: true })
+                try {
+                  el.currentTime = 1e101
+                } catch {
+                  reset()
+                }
+                window.setTimeout(reset, 800)
+              }}
+            />
+          )}
 
         {/* Recording indicator */}
         {status === 'recording' && (
@@ -512,7 +497,7 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
 
       {/* Controls */}
       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
-        {status === 'idle' && !openCameraOnMount && (
+        {status === 'idle' && (
           <Button variant='contained' startIcon={<VideocamIcon />} onClick={startCamera} sx={{ textTransform: 'none' }}>
             Enable Camera
           </Button>
@@ -584,12 +569,14 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
         )}
       </Box>
 
-      <Typography
-        variant='caption'
-        sx={{ display: 'block', textAlign: 'center', mt: 1, color: theme.palette.text.secondary }}
-      >
-        Max {maxDuration} seconds
-      </Typography>
+      {['idle', 'requesting', 'ready', 'recording'].includes(status) && (
+        <Typography
+          variant='caption'
+          sx={{ display: 'block', textAlign: 'center', mt: 1, color: theme.palette.text.secondary }}
+        >
+          Max {maxDuration} seconds
+        </Typography>
+      )}
 
       {/* CSS for pulse animation */}
       <style>{`

@@ -13,6 +13,8 @@ export interface Signed {
   id: number
   token?: string
   key: string
+  /** As they typed it. */
+  name?: string
   /** They have sent it on to the person who asked. */
   sent?: boolean
 }
@@ -41,10 +43,22 @@ const write = (name: string, value: unknown): boolean => {
   }
 }
 
+/** In the address of a link's own page the first time it opens. */
+export const JUST_MADE = 'new'
+
 const ASKED = 'lt_asked'
 const SIGNED = 'lt_signed'
 
 export const askedOn = (view: string): Asked | undefined => read<Asked[]>(ASKED, []).find(a => a.view === view)
+/** The request this device made for the person at this link. */
+export const askedFor = (view: string, link: string): Asked | undefined =>
+  read<Asked[]>(ASKED, []).find(a => a.view === view && a.link === link)
+/** Their name or link, changed. */
+export const keepAsker = (token: string, asker: { name: string; link: string }) =>
+  write(
+    ASKED,
+    read<Asked[]>(ASKED, []).map(a => (a.token === token ? { ...a, ...asker } : a))
+  )
 /** Requests this device made with another name or link. */
 export const alsoAsked = (view: string, token: string): Asked[] =>
   read<Asked[]>(ASKED, []).filter(a => a.view === view && a.token !== token)
@@ -76,12 +90,20 @@ export const signerKey = (id: number): string | undefined => {
   const kept = read<Signed[]>(SIGNED, [])
   return (
     keyFromAddress(key =>
-      write(SIGNED, [{ id, key, token: kept.find(s => s.key === key)?.token }, ...kept.filter(s => s.key !== key)])
+      write(SIGNED, [{ ...kept.find(s => s.key === key), id, key }, ...kept.filter(s => s.key !== key)])
     ) ?? kept.find(s => s.id === id)?.key
   )
 }
 export const keepSigned = (signed: Signed) =>
   write(SIGNED, [signed, ...read<Signed[]>(SIGNED, []).filter(s => s.id !== signed.id)])
+/** The name last signed with on this device. */
+export const signerName = (): string => read<Signed[]>(SIGNED, []).find(s => s.name)?.name ?? ''
+/** Their name, corrected. */
+export const keepName = (id: number, name: string) =>
+  write(
+    SIGNED,
+    read<Signed[]>(SIGNED, []).map(s => (s.id === id ? { ...s, name } : s))
+  )
 export const sentOn = (id: number): boolean => !!read<Signed[]>(SIGNED, []).find(s => s.id === id)?.sent
 export const keepSent = (id: number) =>
   write(

@@ -62,7 +62,11 @@ export const CopyButton = ({
       }}
     >
       <Icon name={copied ? 'check' : icon} />
-      <span aria-live='polite'>{copied ? 'Copied' : children}</span>
+      {/* Both in one place, so nothing around the button moves. */}
+      <span className='label'>
+        <span className={copied ? 'gone' : undefined}>{children}</span>
+        <span aria-live='polite'>{copied && 'Copied'}</span>
+      </span>
     </button>
   )
 }

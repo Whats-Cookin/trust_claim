@@ -8,6 +8,7 @@ import type { Addition } from './api'
 import { Icon } from './icons'
 import Pad from './Pad'
 import type { Piece } from './types'
+import YourVideo from './YourVideo'
 
 const VideoBox = lazy(() => import('./VideoBox'))
 const GoogleButton = lazy(() => import('./GoogleButton'))
@@ -132,16 +133,14 @@ const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsPro
     return (
       <form ref={box} className='add-box box form' noValidate onSubmit={submit}>
         {open === 'hand' && <Pad onChange={setValue} />}
-        {open === 'video' && (
-          <Suspense fallback={<div className='pic waiting' />}>
-            <VideoBox
-              uploadHeaders={holder}
-              onUploading={setBusy}
-              onUploaded={setValue}
-              onRemoved={() => setValue('')}
-            />
-          </Suspense>
-        )}
+        {open === 'video' &&
+          (value ? (
+            <YourVideo src={value} />
+          ) : (
+            <Suspense fallback={<div className='pic waiting' />}>
+              <VideoBox uploadHeaders={holder} onUploaded={setValue} />
+            </Suspense>
+          ))}
         {field && (
           <label>
             {field.label(email)}
@@ -167,9 +166,9 @@ const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsPro
         )}
         {wrong}
         {/* The recorder has its own buttons until there is a video to add. */}
-        {(open !== 'video' || value || busy) && (
+        {(open !== 'video' || value) && (
           <button className='button' disabled={busy || !value.trim()}>
-            {busy ? 'One moment' : field?.button ?? 'Add'}
+            {busy ? 'One moment' : field?.button ?? (open === 'video' ? 'Add this video' : 'Add')}
           </button>
         )}
         {open === 'code' && (

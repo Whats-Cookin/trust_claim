@@ -73,7 +73,7 @@ const Tools = ({ piece }: { piece: Piece }) => {
             Copy
           </CopyButton>
           <p className='note'>
-            <CopyButton text={badgeFrame(piece.id)} className='as-link' icon=''>
+            <CopyButton text={badgeFrame(piece.id)} className='as-link'>
               Copy it as an iframe
             </CopyButton>
             <span>for sites that block scripts</span>

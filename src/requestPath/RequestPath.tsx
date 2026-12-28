@@ -5,20 +5,19 @@ import type { CSSProperties } from 'react'
 import { askerKey } from './keys'
 import type { Page, View } from './types'
 import Ask from './Ask'
+import AskLink from './AskLink'
 import Asker from './Asker'
 import Finished from './Finished'
 import Write from './Write'
 import './fonts/fonts.css'
 import './style.css'
 
-const Gone = ({ title, route }: { title: string; route: string }) => (
+const Gone = ({ title, view }: { title: string; view: View }) => (
   <main className='middle'>
     <h1 className='heading'>{title}</h1>
     <p>Ask whoever sent it for a new one.</p>
     <div className='after'>
-      <a className='button plain' href={`/${route}`}>
-        Ask for one yourself
-      </a>
+      <AskLink view={view} className='button plain' />
     </div>
   </main>
 )
@@ -27,12 +26,12 @@ const Screen = ({ page }: { page: Page }) => {
   const { view } = page
   if (page.page === 'ask') return <Ask view={view} example={page.example} />
   if (page.page === 'piece') return <Finished view={view} piece={page.piece} emailCodes={page.emailCodes} />
-  if (page.page === 'gone') return <Gone title='This link isn’t working' route={view.route} />
+  if (page.page === 'gone') return <Gone title='This link isn’t working' view={view} />
 
   const key = askerKey(page)
   const asGuest = new URLSearchParams(window.location.search).has('as-guest')
   if (key && !asGuest) return <Asker page={page} accessKey={key} />
-  if (page.expired) return <Gone title='This link has expired' route={view.route} />
+  if (page.expired) return <Gone title='This link has expired' view={view} />
   return <Write page={page} preview={!!key && asGuest} />
 }
 
@@ -43,7 +42,8 @@ const colors = ({ look }: View) =>
 const RequestPath = ({ page }: { page: Page }) => (
   <div className='rq' style={colors(page.view)}>
     <header>
-      <a className='logo-link' href='/'>
+      {/* The ask page, which takes someone who already asked to their own. */}
+      <a className='logo-link' href={`/${page.view.route}`}>
         <img src={logo} alt='' width={32} height={32} />
         Linked<span>Trust</span>
       </a>

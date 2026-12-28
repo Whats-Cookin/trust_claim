@@ -5,13 +5,12 @@ const MAX_SECONDS = 60
 interface VideoBoxProps {
   uploadHeaders: Record<string, string>
   onUploaded: (url: string) => void
-  onRemoved?: () => void
   onUploading?: (uploading: boolean) => void
   onClose?: () => void
 }
 
-/** The app's own recorder, open on the camera, with a way back. */
-const VideoBox = ({ uploadHeaders, onUploaded, onRemoved, onUploading, onClose }: VideoBoxProps) => (
+/** The app's own recorder, open on the camera, with a way back. Once a video is uploaded, YourVideo shows it. */
+const VideoBox = ({ uploadHeaders, onUploaded, onUploading, onClose }: VideoBoxProps) => (
   <div className='recorder'>
     <VideoRecorder
       hideHeading
@@ -21,7 +20,6 @@ const VideoBox = ({ uploadHeaders, onUploaded, onRemoved, onUploading, onClose }
       maxDuration={MAX_SECONDS}
       uploadHeaders={uploadHeaders}
       onVideoUploaded={onUploaded}
-      onVideoRemoved={onRemoved}
       onPendingChange={onUploading}
     />
     {onClose && (
