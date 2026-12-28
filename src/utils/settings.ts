@@ -18,5 +18,7 @@ const getBaseUrl = () => {
   return typeof window !== 'undefined' ? window.location.origin : ''
 }
 const BASE_URL = getBaseUrl()
+/** Our website. The logo on every page opens it. */
+const WEBSITE = 'https://linkedtrust.us/'
 
-export { BACKEND_BASE_URL, GITHUB_CLIENT_ID, GOOGLE_CLIENT_ID, BASE_URL }
+export { BACKEND_BASE_URL, GITHUB_CLIENT_ID, GOOGLE_CLIENT_ID, BASE_URL, WEBSITE }

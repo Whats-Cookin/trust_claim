@@ -106,7 +106,7 @@ const darkModeTheme = createTheme({
     }
   },
   typography: {
-    fontFamily: 'Montserrat',
+    fontFamily: "'Public Sans', sans-serif",
     body1: {
       fontSize: '1rem',
       fontWeight: 400,
@@ -189,7 +189,7 @@ const lightModeTheme = createTheme({
     }
   },
   typography: {
-    fontFamily: 'Montserrat',
+    fontFamily: "'Public Sans', sans-serif",
     body1: {
       fontSize: '1rem',
       fontWeight: 400,

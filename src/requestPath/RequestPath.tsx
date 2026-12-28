@@ -2,6 +2,7 @@
 // it belongs to; every word that differs between views comes with the view.
 import logo from '../assets/logolinkedtrust.svg'
 import type { CSSProperties } from 'react'
+import { WEBSITE } from '../utils/settings'
 import { askerKey } from './keys'
 import type { Page, View } from './types'
 import Ask from './Ask'
@@ -43,9 +44,9 @@ const colors = ({ look }: View) =>
 const RequestPath = ({ page }: { page: Page }) => (
   <div className='rq' style={colors(page.view)}>
     <header>
-      {/* The ask page, which takes someone who already asked to their own. */}
-      <a className='logo-link' href={`/${page.view.route}`}>
-        <img src={logo} alt='' width={32} height={32} />
+      {/* As on the website. Its buttons for these pages take someone who already asked to their own. */}
+      <a className='logo-link' href={WEBSITE} aria-label='LinkedTrust'>
+        <img src={logo} alt='' width={28} height={28} />
         Linked<span>Trust</span>
       </a>
     </header>

@@ -51,7 +51,7 @@ describe('Navbar component', () => {
         />
       </MemoryRouter>
     )
-    const trustClaimsText = screen.getByText('Linked Trust')
+    const trustClaimsText = screen.getByRole('link', { name: 'LinkedTrust' })
     expect(trustClaimsText).toBeInTheDocument()
 
     const logoutButton = screen.getByRole('button', { name: /logout/i })
@@ -78,7 +78,7 @@ describe('Navbar component', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText(/Linked Trust/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'LinkedTrust' })).toBeInTheDocument()
 
     const loginButton = screen.getByRole('button', { name: /login/i })
     expect(loginButton).toBeInTheDocument()
