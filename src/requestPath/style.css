@@ -563,23 +563,29 @@ body {
 .rq .website {
   margin-top: 12px;
 }
-.rq .let-know {
+.rq .lead-on {
   margin-top: 22px;
+  scroll-margin-bottom: 16px;
 }
-.rq .let-know .ways {
+.rq .lead-on .ways {
   margin-top: 12px;
 }
-.rq .more {
-  margin-top: 22px;
+.rq .lead-on .box {
   padding: 18px 20px 20px;
 }
-.rq .choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-  gap: 10px;
-  margin-top: 12px;
+.rq .hint {
+  display: block;
+  color: var(--gray);
+  font-size: 14px;
+  line-height: 1.4;
+  margin-top: 6px;
 }
-/* As tall as Google's own button, which stands beside them. */
+.rq .sign-ins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+/* As tall as Google's own button, which stands beside it. */
 .rq .choice,
 .rq .google {
   height: 40px;
@@ -589,23 +595,17 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 8px;
   border-radius: 4px;
-  box-shadow: inset 0 0 0 1.5px var(--line);
-  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #dadce0;
+  font-weight: 500;
   font-size: 14.5px;
-  white-space: nowrap;
 }
 .rq .choice .icon {
   color: var(--blue);
-  font-size: 16px;
+  font-size: 17px;
 }
 .rq .choice:hover {
-  box-shadow: inset 0 0 0 1.5px var(--blue);
-}
-.rq .choice[aria-expanded='true'] {
-  box-shadow: inset 0 0 0 2px var(--blue);
-  background: #f2f9fc;
+  box-shadow: inset 0 0 0 1px var(--blue);
 }
 .rq .google {
   overflow: hidden;
@@ -614,44 +614,26 @@ body {
 .rq [hidden] {
   display: none;
 }
-.rq .panel {
-  margin-top: 16px;
-}
-.rq .panel .before {
-  font-size: 15px;
-  line-height: 1.5;
-  margin-bottom: 10px;
-  overflow-wrap: anywhere;
-}
-.rq .panel .before .as-link {
-  padding: 0;
-}
-.rq .added:empty {
-  display: none;
-}
-.rq .added {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #1b7a3d;
-}
+
+/* The line to sign on, in the card, where the drawn name will stand */
 .rq .pad {
+  position: relative;
+  clear: both;
+  margin: 0 0 8px;
+}
+.rq .pad svg {
   display: block;
   width: 100%;
   aspect-ratio: 3/1;
-  border: 1.5px solid #8f918c;
   border-radius: 4px;
-  background: #fff;
+  background: #eef7fb;
   touch-action: none;
   cursor: crosshair;
   -webkit-user-select: none;
   user-select: none;
 }
 .rq .pad line {
-  stroke: var(--line);
+  stroke: #9db8c2;
   stroke-width: 2;
 }
 .rq .pad path {
@@ -661,25 +643,28 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.rq .draw-end {
+.rq .pad p {
+  position: absolute;
+  inset: 0 0 20%;
   display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-top: 12px;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  color: #4d6672;
+  font-size: 15px;
+  pointer-events: none;
+}
+.rq .pad .as-link {
+  position: absolute;
+  right: 8px;
+  top: 2px;
+  font-size: 14px;
 }
 .rq .card .ink {
   max-height: 58px;
   max-width: min(60%, 260px);
   width: auto;
   margin: 0 0 4px;
-}
-.rq .one-line {
-  display: flex;
-  gap: 10px;
-}
-.rq .one-line .input {
-  flex: 1;
-  min-width: 0;
 }
 .rq .how-signed {
   margin-top: 26px;
@@ -815,14 +800,6 @@ body {
   }
 }
 @media (max-width: 380px) {
-  .rq .more {
-    padding: 16px 14px;
-  }
-  .rq .choice {
-    padding: 0 4px;
-    gap: 7px;
-    font-size: 14px;
-  }
   .rq .card-qr img {
     width: 116px;
     height: 116px;

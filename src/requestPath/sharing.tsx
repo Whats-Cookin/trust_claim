@@ -7,11 +7,13 @@ import { Icon } from './icons'
 export const onPhone = () => window.matchMedia('(pointer: coarse)').matches
 export const hasShareSheet = () => onPhone() && typeof navigator.share === 'function'
 
-export const share = async (data: ShareData): Promise<void> => {
+/** True when it was handed to an app; false when the sheet was closed. */
+export const share = async (data: ShareData): Promise<boolean> => {
   try {
     await navigator.share(data)
+    return true
   } catch {
-    /* closed without sending */
+    return false
   }
 }
 

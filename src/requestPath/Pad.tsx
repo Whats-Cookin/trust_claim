@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
+import { onPhone } from './sharing'
 
 // The pad's own units; the server draws the same path (trust_claim_backend src/lib/media.ts).
 const WIDTH = 600
@@ -19,11 +20,12 @@ const strokePath = (points: Point[]): string => {
   return `${path}L${at(points[points.length - 1])}`
 }
 
-/** A line to write on with a finger or a mouse. */
-const DrawName = ({ busy, onDone }: { busy: boolean; onDone: (path: string) => void }) => {
+/** The line on the card where a name is written with a finger or a mouse. */
+const Pad = ({ onChange }: { onChange: (path: string) => void }) => {
   const [strokes, setStrokes] = useState<Point[][]>([])
   const drawing = useRef(false)
   const path = strokes.map(strokePath).join('')
+  useEffect(() => onChange(path), [path, onChange])
 
   const spot = (event: PointerEvent<SVGSVGElement>): Point => {
     const pad = event.currentTarget.getBoundingClientRect()
@@ -37,12 +39,11 @@ const DrawName = ({ busy, onDone }: { busy: boolean; onDone: (path: string) => v
     drawing.current = false
   }
   return (
-    <div className='draw'>
+    <div className='pad'>
       <svg
-        className='pad'
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role='img'
-        aria-label='Write your name here with a finger or a mouse'
+        aria-label='Sign here with a finger or a mouse, if you like'
         onPointerDown={event => {
           event.preventDefault()
           event.currentTarget.setPointerCapture(event.pointerId)
@@ -58,21 +59,18 @@ const DrawName = ({ busy, onDone }: { busy: boolean; onDone: (path: string) => v
         onPointerUp={stop}
         onPointerCancel={stop}
       >
-        <line x1='24' x2={WIDTH - 24} y1='158' y2='158' />
+        <line x1='20' x2={WIDTH - 20} y1='160' y2='160' />
         <path d={path} />
       </svg>
-      <div className='draw-end'>
-        <button type='button' className='button' disabled={busy || !strokes.length} onClick={() => onDone(path)}>
-          Add
+      {strokes.length ? (
+        <button type='button' className='as-link' onClick={() => setStrokes([])}>
+          Clear
         </button>
-        {strokes.length > 0 && (
-          <button type='button' className='as-link' onClick={() => setStrokes([])}>
-            Clear
-          </button>
-        )}
-      </div>
+      ) : (
+        <p aria-hidden='true'>Sign here with your {onPhone() ? 'finger' : 'mouse'}, if you like</p>
+      )}
     </div>
   )
 }
 
-export default DrawName
+export default Pad

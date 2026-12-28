@@ -1,39 +1,12 @@
 // The finished piece, at its own address. Its signer can add to it here; anyone can take it with them.
 import { Fragment, useCallback, useState } from 'react'
-import AddWays from './AddWays'
+import AfterSending from './AfterSending'
 import { pieceAgain, takeDown } from './api'
 import { Icon } from './icons'
-import { askedOn, forgetSigned, signerKey } from './keys'
+import { askedOn, beenThrough, forgetSigned, keepBeenThrough, signerKey } from './keys'
 import { PersonLink, PieceView } from './PieceView'
-import { CopyButton, hasShareSheet, OwnApps, share } from './sharing'
 import Tools from './Tools'
 import type { Piece, View } from './types'
-
-/** From the signer's own phone: the person who asked hears it from them. */
-const LetThemKnow = ({ view, piece }: { view: View; piece: Piece }) => {
-  const message = `${view.words.tell}\n${piece.address}`
-  return (
-    <div className='let-know'>
-      {hasShareSheet() ? (
-        <button type='button' className='button wide' onClick={() => share({ text: message })}>
-          <Icon name='send' />
-          Let {piece.on.name} know
-        </button>
-      ) : (
-        <>
-          <h2 className='heading small'>Let {piece.on.name} know</h2>
-          <div className='ways'>
-            <OwnApps message={message} subject={view.words.tell} />
-            <CopyButton text={piece.address} icon='link'>
-              Copy link
-            </CopyButton>
-          </div>
-        </>
-      )}
-      <p className='note'>{piece.on.name} also sees it on their own page.</p>
-    </div>
-  )
-}
 
 const HowSigned = ({ piece, onTakeDown }: { piece: Piece; onTakeDown?: () => Promise<void> }) => {
   const [sure, setSure] = useState(false)
@@ -101,6 +74,7 @@ const HowSigned = ({ piece, onTakeDown }: { piece: Piece; onTakeDown?: () => Pro
 const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piece; emailCodes: boolean }) => {
   const [piece, setPiece] = useState(loaded)
   const [key] = useState(() => signerKey(loaded.id))
+  const [been, setBeen] = useState(() => beenThrough(loaded.id))
   const [asked] = useState(() => askedOn(view.route))
   const [gone, setGone] = useState(false)
   const refresh = useCallback(() => pieceAgain(view.route, loaded.id).then(setPiece), [view.route, loaded.id])
@@ -113,25 +87,8 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
       </main>
     )
   }
-  return (
-    <main className='middle'>
-      {key ? (
-        <h1 className='heading'>Thank you, {piece.name}</h1>
-      ) : (
-        <>
-          <h1 className='heading with-link'>{piece.on.name}</h1>
-          <PersonLink href={piece.on.link} />
-        </>
-      )}
-      <div className='finished'>
-        <PieceView piece={piece} />
-      </div>
-      {key && <LetThemKnow view={view} piece={piece} />}
-      {key ? (
-        <AddWays view={view} piece={piece} emailCodes={emailCodes} signerKey={key} onAdded={refresh} />
-      ) : (
-        <Tools piece={piece} />
-      )}
+  const more = (
+    <>
       <HowSigned
         piece={piece}
         onTakeDown={
@@ -150,6 +107,37 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
           {theirs ? 'Ask one more person' : `${view.words.title} ${view.words.titleWord} yourself`}
         </a>
       </div>
+    </>
+  )
+  if (key) {
+    return (
+      <main className='middle'>
+        <AfterSending
+          view={view}
+          piece={piece}
+          emailCodes={emailCodes}
+          signerKey={key}
+          been={been}
+          onBeen={() => {
+            keepBeenThrough(piece.id)
+            setBeen(true)
+          }}
+          onAdded={refresh}
+        >
+          {more}
+        </AfterSending>
+      </main>
+    )
+  }
+  return (
+    <main className='middle'>
+      <h1 className='heading with-link'>{piece.on.name}</h1>
+      <PersonLink href={piece.on.link} />
+      <div className='finished'>
+        <PieceView piece={piece} />
+      </div>
+      <Tools piece={piece} />
+      {more}
     </main>
   )
 }
