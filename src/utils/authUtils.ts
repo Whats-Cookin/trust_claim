@@ -45,6 +45,29 @@ export const handleAuthSuccess = (authData: AuthState) => {
   window.dispatchEvent(new Event(AUTH_STATE_CHANGED_EVENT))
 }
 
+// Bluesky sign-in leaves the page and comes back to /login. A page that wants the person
+// back says so first; it holds for this tab only, and not for a later, unrelated sign-in.
+const RETURN_PATH_KEY = 'lt_return_path'
+const RETURN_PATH_MS = 15 * 60 * 1000
+
+export const keepReturnPath = (path: string) => {
+  try {
+    sessionStorage.setItem(RETURN_PATH_KEY, JSON.stringify({ path, at: Date.now() }))
+  } catch {
+    /* they land on the feed, signed in */
+  }
+}
+
+export const takeReturnPath = (): string | null => {
+  try {
+    const { path, at } = JSON.parse(sessionStorage.getItem(RETURN_PATH_KEY) || '{}')
+    sessionStorage.removeItem(RETURN_PATH_KEY)
+    return typeof path === 'string' && /^\/(?![/\\])/.test(path) && Date.now() - at < RETURN_PATH_MS ? path : null
+  } catch {
+    return null
+  }
+}
+
 // ── "Sign in with LinkedTrust" OIDC provider flow ────────────────────────────
 // When an external app (e.g. Odoo/Taiga via /oauth/authorize) bounces the user
 // here to log in, the backend appends ?lt_oidc=1&return_to=<authorize-url>. We

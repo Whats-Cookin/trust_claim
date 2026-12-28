@@ -1,0 +1,86 @@
+// Ways for a link to leave this phone or computer in the person's own hands.
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Icon } from './icons'
+
+/** Held in the hand: its share sheet and its text app are the way out. A desk has mail and the clipboard. */
+export const onPhone = () => window.matchMedia('(pointer: coarse)').matches
+export const hasShareSheet = () => onPhone() && typeof navigator.share === 'function'
+
+export const share = async (data: ShareData): Promise<void> => {
+  try {
+    await navigator.share(data)
+  } catch {
+    /* closed without sending */
+  }
+}
+
+const copyText = async (text: string): Promise<void> => {
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    // Older in-app browsers have no clipboard of their own.
+    const box = document.createElement('textarea')
+    box.value = text
+    box.style.position = 'fixed'
+    box.style.opacity = '0'
+    document.body.appendChild(box)
+    box.select()
+    document.execCommand('copy')
+    box.remove()
+  }
+}
+
+export const CopyButton = ({
+  text,
+  className = 'button plain',
+  icon = 'copy',
+  children
+}: {
+  text: string
+  className?: string
+  icon?: string
+  children: ReactNode
+}) => {
+  const [copied, setCopied] = useState(false)
+  const timer = useRef<number>()
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  return (
+    <button
+      type='button'
+      className={className}
+      onClick={async () => {
+        await copyText(text)
+        setCopied(true)
+        window.clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => setCopied(false), 2500)
+      }}
+    >
+      <Icon name={copied ? 'check' : icon} />
+      <span aria-live='polite'>{copied ? 'Copied' : children}</span>
+    </button>
+  )
+}
+
+/** Their own text, WhatsApp and mail apps, opened with the message in them. */
+export const OwnApps = ({ message, subject }: { message: string; subject: string }) => {
+  const body = encodeURIComponent(message)
+  return (
+    <>
+      {onPhone() && (
+        <a className='button plain' href={`sms:?&body=${body}`}>
+          <Icon name='text' />
+          Text
+        </a>
+      )}
+      <a className='button plain' href={`https://wa.me/?text=${body}`} target='_blank' rel='noopener noreferrer'>
+        <Icon name='whatsapp' />
+        WhatsApp
+      </a>
+      <a className='button plain' href={`mailto:?subject=${encodeURIComponent(subject)}&body=${body}`}>
+        <Icon name='email' />
+        Email
+      </a>
+    </>
+  )
+}

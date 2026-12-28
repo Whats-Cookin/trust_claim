@@ -1,0 +1,50 @@
+// The request path: ask, send, answer, keep. The server says which page this is and which view
+// it belongs to; every word that differs between views comes with the view.
+import logo from '../assets/logolinkedtrust.svg'
+import { askerKey } from './keys'
+import type { Page } from './types'
+import Ask from './Ask'
+import Asker from './Asker'
+import Finished from './Finished'
+import Write from './Write'
+import './fonts/fonts.css'
+import './style.css'
+
+const Gone = ({ title, route }: { title: string; route: string }) => (
+  <main className='middle'>
+    <h1 className='heading'>{title}</h1>
+    <p>Ask whoever sent it for a new one.</p>
+    <div className='after'>
+      <a className='button plain' href={`/${route}`}>
+        Ask for one yourself
+      </a>
+    </div>
+  </main>
+)
+
+const Screen = ({ page }: { page: Page }) => {
+  const { view } = page
+  if (page.page === 'ask') return <Ask view={view} example={page.example} />
+  if (page.page === 'piece') return <Finished view={view} piece={page.piece} />
+  if (page.page === 'gone') return <Gone title='This link isn’t working' route={view.route} />
+
+  const key = askerKey(page)
+  const asGuest = new URLSearchParams(window.location.search).has('as-guest')
+  if (key && !asGuest) return <Asker page={page} accessKey={key} />
+  if (page.expired) return <Gone title='This link has expired' route={view.route} />
+  return <Write page={page} preview={!!key && asGuest} />
+}
+
+const RequestPath = ({ page }: { page: Page }) => (
+  <div className='rq'>
+    <header>
+      <a className='logo-link' href='/'>
+        <img src={logo} alt='' width={32} height={32} />
+        Linked<span>Trust</span>
+      </a>
+    </header>
+    <Screen page={page} />
+  </div>
+)
+
+export default RequestPath

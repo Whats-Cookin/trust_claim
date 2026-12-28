@@ -1,0 +1,51 @@
+import type { IconDefinition } from '@fortawesome/free-solid-svg-icons'
+import { faAward } from '@fortawesome/free-solid-svg-icons/faAward'
+import { faBookmark } from '@fortawesome/free-solid-svg-icons/faBookmark'
+import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck'
+import { faCode } from '@fortawesome/free-solid-svg-icons/faCode'
+import { faCommentSms } from '@fortawesome/free-solid-svg-icons/faCommentSms'
+import { faCopy } from '@fortawesome/free-solid-svg-icons/faCopy'
+import { faDownload } from '@fortawesome/free-solid-svg-icons/faDownload'
+import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope'
+import { faEye } from '@fortawesome/free-solid-svg-icons/faEye'
+import { faGlobe } from '@fortawesome/free-solid-svg-icons/faGlobe'
+import { faLink } from '@fortawesome/free-solid-svg-icons/faLink'
+import { faPaperPlane } from '@fortawesome/free-solid-svg-icons/faPaperPlane'
+import { faPlus } from '@fortawesome/free-solid-svg-icons/faPlus'
+import { faSignature } from '@fortawesome/free-solid-svg-icons/faSignature'
+import { faUser } from '@fortawesome/free-solid-svg-icons/faUser'
+import { faVideo } from '@fortawesome/free-solid-svg-icons/faVideo'
+import { faLinkedin } from '@fortawesome/free-brands-svg-icons/faLinkedin'
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons/faWhatsapp'
+
+const ICONS: Record<string, IconDefinition> = {
+  award: faAward,
+  check: faCheck,
+  code: faCode,
+  copy: faCopy,
+  download: faDownload,
+  email: faEnvelope,
+  eye: faEye,
+  globe: faGlobe,
+  keep: faBookmark,
+  link: faLink,
+  linkedin: faLinkedin,
+  plus: faPlus,
+  send: faPaperPlane,
+  sign: faSignature,
+  text: faCommentSms,
+  user: faUser,
+  video: faVideo,
+  whatsapp: faWhatsapp
+}
+
+export const Icon = ({ name }: { name: string }) => {
+  const icon = ICONS[name]
+  if (!icon) return null
+  const [width, height, , , path] = icon.icon
+  return (
+    <svg className='icon' viewBox={`0 0 ${width} ${height}`} aria-hidden='true' focusable='false'>
+      <path d={path as string} fill='currentColor' />
+    </svg>
+  )
+}

@@ -20,6 +20,8 @@ interface VideoRecorderProps {
   noPaper?: boolean
   /** Request camera as soon as the component mounts (dialog flow). */
   openCameraOnMount?: boolean
+  /** Also take a video from the phone or computer. In browsers that block the camera, the phone's own camera opens this way. */
+  fromFile?: boolean
 }
 
 /**
@@ -35,7 +37,8 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
   maxDuration = 30, // 30 seconds default
   hideHeading = false,
   noPaper = false,
-  openCameraOnMount = false
+  openCameraOnMount = false,
+  fromFile = false
 }) => {
   const theme = useTheme()
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -109,7 +112,7 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
       console.error('Camera access error:', err)
       // Inside the WhatsApp and Instagram browsers the camera is usually blocked
       // outright, and no permission prompt was ever shown to grant.
-      setError('No camera here. If you opened this inside another app, open it in your browser instead — or just write a few words.')
+      setError('No camera here. If you opened this inside another app, open it in your browser instead, or just write a few words.')
       setStatus('error')
     }
   }, [])
@@ -205,14 +208,15 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
       // with an explicit type pins the part's Content-Type to what it actually
       // is, whatever the browser would have guessed.
       const recordedType = recordedBlob.type.startsWith('video/') ? recordedBlob.type : 'video/webm'
-      const filename = recordedType.includes('mp4') ? 'video.mp4' : 'video.webm'
+      const filename = recordedType.includes('mp4') ? 'video.mp4' : recordedType.includes('quicktime') ? 'video.mov' : 'video.webm'
       const videoFile = new File([recordedBlob], filename, { type: recordedType })
 
       const formData = new FormData()
       formData.append('video', videoFile)
 
       const response = await axiosInstance.post('/api/video/upload', formData, {
-        timeout: 120000, // 2 min timeout for video uploads (default 10s is too short)
+        // 2 min for a recording (default 10s is too short); a file from the phone can be much larger
+        timeout: fromFile ? 600000 : 120000,
         onUploadProgress: progressEvent => {
           if (progressEvent.total) {
             const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100)
@@ -230,7 +234,18 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
       setError('That video didn’t upload. Try again, or send your words without it.')
       setStatus('upload-failed')
     }
-  }, [recordedBlob, onVideoUploaded])
+  }, [recordedBlob, onVideoUploaded, fromFile])
+
+  // A video they already have, or took with the phone's own camera, goes the same way as a recording.
+  const takeFile = useCallback((file: File | undefined) => {
+    if (!file) return
+    streamRef.current?.getTracks().forEach(track => track.stop())
+    streamRef.current = null
+    setError(null)
+    setRecordedUrl(URL.createObjectURL(file))
+    setRecordedBlob(file)
+    setStatus('recorded')
+  }, [])
 
   // Footage that exists but isn't on the server yet would be silently lost on
   // submit, so upload it the moment recording stops. The ref keeps a failed
@@ -508,6 +523,13 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
             sx={{ textTransform: 'none' }}
           >
             Start Recording
+          </Button>
+        )}
+
+        {fromFile && ['idle', 'requesting', 'ready', 'error'].includes(status) && (
+          <Button variant='outlined' component='label' startIcon={<CloudUploadIcon />} sx={{ textTransform: 'none' }}>
+            Choose a video
+            <input hidden type='file' accept='video/*' onChange={e => takeFile(e.target.files?.[0])} />
           </Button>
         )}
 

@@ -5,6 +5,7 @@ import CodeIcon from '@mui/icons-material/Code'
 import EmailIcon from '@mui/icons-material/Email'
 import CheckIcon from '@mui/icons-material/Check'
 import { BACKEND_BASE_URL } from '../../utils/settings'
+import { badgeCode, badgeFrame } from '../../utils/badge'
 
 declare global {
   namespace JSX {
@@ -30,14 +31,11 @@ export default function BadgeSharePanel({ claimId }: BadgeSharePanelProps) {
   const [emailOpen, setEmailOpen] = useState(false)
 
   const badgeUrl = `${BASE_URL}/badge/${claimId}`
-  const embedUrl = `${BASE_URL}/embed/${claimId}`
   const imageUrl = `${BASE_URL}/api/badge-image/${claimId}`
   const presentUrl = `${BASE_URL}/present/${claimId}`
 
-  // The <linked-badge> web component, the same one linkedtrust.us uses.
-  const embedCode = `<script src="${BASE_URL}/badge.js" defer></script>\n<linked-badge claim-id="${claimId}" layout="row"></linked-badge>`
-  // For sites that do not allow scripts.
-  const iframeCode = `<iframe src="${embedUrl}" width="600" height="180" frameborder="0" style="border:none;max-width:100%"></iframe>`
+  const embedCode = badgeCode(claimId)
+  const iframeCode = badgeFrame(claimId)
 
   // Load badge.js once
   useEffect(() => {

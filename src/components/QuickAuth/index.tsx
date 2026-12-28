@@ -17,7 +17,7 @@ import { GoogleLogin } from '@react-oauth/google'
 import { useForm } from 'react-hook-form'
 import axios from '../../axiosInstance'
 import { connectWallet, createDidFromAddress, walletSignIn } from '../../utils/web3Auth'
-import { handleAuthSuccess, setIdentityHints } from '../../utils/authUtils'
+import { handleAuthSuccess, keepReturnPath, setIdentityHints } from '../../utils/authUtils'
 import metaicon from '../../containers/Login/metamask-icon.svg'
 
 interface QuickAuthProps {
@@ -32,6 +32,10 @@ interface QuickAuthProps {
    * When `mode` is `inline`, hide the MetaMask button (default true — matches platform feedback Figma).
    */
   inlineHideMetaMask?: boolean
+  /** When `mode` is `inline`, show Google and Bluesky only, each by name. */
+  inlineProvidersOnly?: boolean
+  /** Path to come back to after Bluesky, which leaves this page to sign in. */
+  returnTo?: string
   /** When `mode` is `dialog`, optionally hide MetaMask (e.g. platform feedback: Google + email only). */
   dialogHideMetaMask?: boolean
 }
@@ -44,6 +48,8 @@ const QuickAuth = ({
   dialogTitle,
   dialogDescription,
   inlineHideMetaMask = true,
+  inlineProvidersOnly = false,
+  returnTo,
   dialogHideMetaMask = false
 }: QuickAuthProps) => {
   const theme = useTheme()
@@ -161,8 +167,10 @@ const QuickAuth = ({
       setError(null)
       setIdentityHints({ name: handle, link: `https://bsky.app/profile/${handle}` })
       const res = await axios.post('/auth/atproto/authorize', { handle })
-      if (res.data?.url) window.location.href = res.data.url
-      else setError('Bluesky sign-in is unavailable right now.')
+      if (res.data?.url) {
+        if (returnTo) keepReturnPath(returnTo)
+        window.location.href = res.data.url
+      } else setError('Bluesky sign-in is unavailable right now.')
     } catch (err: any) {
       setError(err?.response?.data?.error || 'Bluesky sign-in failed.')
     } finally {
@@ -222,10 +230,11 @@ const QuickAuth = ({
             fontSize: '20px',
             lineHeight: 1,
             borderColor: '#CAD5E2',
-            borderRadius: '10px'
+            borderRadius: '10px',
+            ...(inlineProvidersOnly && { flex: 1, textTransform: 'none', fontSize: 15, color: '#314158', gap: 1 })
           }}
         >
-          🦋
+          🦋{inlineProvidersOnly && ' Bluesky'}
         </Button>
       </Box>
 
@@ -270,7 +279,7 @@ const QuickAuth = ({
         </Button>
       )}
 
-      {mode === 'inline' ? (
+      {mode === 'inline' && inlineProvidersOnly ? null : mode === 'inline' ? (
         <Button
           type='button'
           onClick={() => setShowEmail(!showEmail)}

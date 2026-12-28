@@ -24,7 +24,7 @@ import formBackgroundlight from '../../assets/images/formBackgroundlight.svg'
 import DayNightToggle from 'react-day-and-night-toggle'
 import MobileLogin from './MobileLogin'
 import { GoogleLogin } from '@react-oauth/google'
-import { handleAuthSuccess, captureOidcFlow, maybeCompleteOidcLogin } from '../../utils/authUtils'
+import { handleAuthSuccess, captureOidcFlow, maybeCompleteOidcLogin, takeReturnPath } from '../../utils/authUtils'
 
 const githubUrl = `https://github.com/login/oauth/authorize?client_id=${GITHUB_CLIENT_ID}&scope=read:user%20user:email`
 const Login = ({ toggleSnackbar, setSnackbarMessage, setLoading, toggleTheme, isDarkMode }: ILoginProps) => {
@@ -46,6 +46,8 @@ const Login = ({ toggleSnackbar, setSnackbarMessage, setLoading, toggleTheme, is
       // In the "Sign in with LinkedTrust" OIDC flow this returns the browser to
       // the relying-party app instead of navigating into LinkedTrust.
       if (await maybeCompleteOidcLogin(accessToken)) return
+      const returnPath = takeReturnPath()
+      if (returnPath) return window.location.replace(returnPath)
       navigate(location.state?.from || '/')
     },
     [location.state?.from, navigate, setLoading]
