@@ -3,6 +3,7 @@ import { Fragment, useCallback, useState } from 'react'
 import AfterSending from './AfterSending'
 import { pieceAgain, takeDown } from './api'
 import { Icon } from './icons'
+import { Vouch } from './AsPer'
 import AskLink from './AskLink'
 import { askedFor, forgetSigned, signerKey } from './keys'
 import { PersonLink, PieceView } from './PieceView'
@@ -26,15 +27,19 @@ const HowSigned = ({ piece }: { piece: Piece }) => (
     <summary>How this was signed</summary>
     <dl>
       <dt>Name</dt>
-      <dd>As {piece.name} typed it</dd>
+      <dd>{piece.unsigned ? 'From the letter' : `As ${piece.name} typed it`}</dd>
       {piece.link && (
         <>
           <dt>Link</dt>
-          <dd>Given by the signer</dd>
+          <dd>{piece.linkFrom === 'letter' ? 'Given with the letter' : 'Given by the signer'}</dd>
         </>
       )}
-      <dt>Sign-in</dt>
-      <dd>{piece.signIns.map(s => s.with).join(' and ') || 'None'}</dd>
+      {!piece.unsigned && (
+        <>
+          <dt>Sign-in</dt>
+          <dd>{piece.signIns.map(s => s.with).join(' and ') || 'None'}</dd>
+        </>
+      )}
       {piece.emails.map(({ domain, shared, when }) => (
         <Fragment key={domain}>
           <dt>Email</dt>
@@ -63,7 +68,9 @@ const HowSigned = ({ piece }: { piece: Piece }) => (
       )}
       <dt>Signature</dt>
       <dd>
-        LinkedTrust signed the {covered(piece)}, {piece.when}
+        {piece.unsigned
+          ? `LinkedTrust signed the PDF as it was added, ${piece.signed}`
+          : `LinkedTrust signed the ${covered(piece)}, ${piece.signed}`}
       </dd>
       <dt>Record</dt>
       <dd>
@@ -140,6 +147,7 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
           For {piece.on.name}: download or share
         </button>
       )}
+      {piece.unsigned && <Vouch piece={piece} onChanged={refresh} />}
       {more}
     </main>
   )

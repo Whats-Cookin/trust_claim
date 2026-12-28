@@ -108,6 +108,46 @@
   margin-top: 16px;
 }
 
+/* Who says that the author signed it, and what public pages say about the author */
+.rq .as-per {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.rq .as-per span {
+  display: block;
+  color: var(--gray);
+  font-size: 14px;
+}
+.rq .facts {
+  margin-top: 22px;
+}
+.rq .facts ul {
+  list-style: none;
+  margin-top: 4px;
+}
+.rq .facts li {
+  padding: 7px 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.rq .facts a {
+  color: var(--link);
+  text-decoration: underline;
+}
+.rq .small-form {
+  margin-top: 16px;
+}
+.rq .small-form .as-link {
+  justify-self: center;
+}
+.rq .put-up {
+  display: block;
+  margin: -6px 0 14px;
+}
+.rq .take + .button.wide {
+  margin-top: 16px;
+}
+
 /* A PDF, page by page */
 .rq .letter-pages {
   display: grid;
@@ -130,6 +170,28 @@
 .rq .example.desk .letter-piece {
   max-width: max(520px, calc((100vh - 125px) * 0.7727));
   margin: 0 auto;
+}
+
+/* A letter of two pages: the first shows behind the second. Either opens the whole letter. */
+@media (min-width: 821px) {
+  .rq .desk .letter-pages:has(> :nth-child(2)) {
+    display: block;
+    position: relative;
+  }
+  .rq .desk .letter-pages > :first-child:not(:last-child) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 86%;
+  }
+  .rq .desk .letter-pages > :nth-child(2) {
+    position: relative;
+    width: 86%;
+    margin: 13% 0 0 14%;
+  }
+  .rq .desk .letter-pages > :nth-child(n + 3) {
+    display: none;
+  }
 }
 
 /* While it is written every line is a box */

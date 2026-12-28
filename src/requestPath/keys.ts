@@ -108,6 +108,8 @@ export const keepName = (id: number, name: string) =>
     SIGNED,
     read<Signed[]>(SIGNED, []).map(s => (s.id === id ? { ...s, name } : s))
   )
+/** What this device said about somebody else's letter. */
+export const vouchedWith = (id: number): Signed | undefined => read<Signed[]>(SIGNED, []).find(s => s.id === id)
 /** The link an answer came in on. */
 export const tokenOf = (id: number): string | undefined => read<Signed[]>(SIGNED, []).find(s => s.id === id)?.token
 export const sentOn = (id: number): boolean => !!read<Signed[]>(SIGNED, []).find(s => s.id === id)?.sent

@@ -39,7 +39,15 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const [start] = useState<Said>(() => {
     const letter = view.letter ? letterStart(draft, page.document, preview ? {} : letterhead()) : {}
     const known = preview ? '' : (checkAuth() && getIdentityHints().name) || (again ? '' : signerName(view))
-    return { ...draft, words: draft.words ?? '', ...letter, name: draft.name ?? (known || letter.name || '') }
+    // A letter that is up already, waiting for its author: their name is on it, and their signature.
+    const waiting = page.unsigned && { name: draft.name ?? page.unsigned.by, signedBefore: draft.signedBefore ?? true }
+    return {
+      ...draft,
+      words: draft.words ?? '',
+      ...letter,
+      name: draft.name ?? (known || letter.name || ''),
+      ...waiting
+    }
   })
   const [said, setSaid] = useState(start)
   const [videoUrl, setVideoUrl] = useState(draft.videoUrl)

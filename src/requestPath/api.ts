@@ -80,6 +80,28 @@ export const removeDocument = async (token: string, key: string) => {
   await axios.delete(`/api/testimonial-requests/${token}/document`, { headers: { [KEY_HEADER]: key } })
 }
 
+/** Its page, before its author signs it here. */
+export const putUpUnsigned = async (
+  token: string,
+  key: string,
+  letter: { by: string; link: string; date: string }
+): Promise<number> =>
+  signedInOrOut(
+    async () =>
+      (
+        await axios.post(`/api/testimonial-requests/${token}/unsigned`, letter, {
+          headers: { [KEY_HEADER]: key },
+          timeout: 60000
+        })
+      ).data.claim.id
+  )
+export const vouchFor = async (id: number, key: string, words: string, name: string): Promise<number> =>
+  signedInOrOut(
+    async () =>
+      (await axios.post(`/api/claims/${id}/vouch`, { words, name }, { headers: { [KEY_HEADER]: key }, timeout: 30000 }))
+        .data.claim.id
+  )
+
 export const answersFor = async (token: string, key: string): Promise<Piece[]> =>
   (await axios.get(`/api/testimonial-requests/${token}/answers`, { headers: { [KEY_HEADER]: key } })).data.answers
 

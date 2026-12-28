@@ -79,14 +79,27 @@ export interface Piece {
   stars: number | null
   name: string
   link: string | null
+  linkFrom: 'signer' | 'letter' | null
   signIns: { with: string; link: string | null }[]
   emails: { domain: string; shared: boolean; when: string }[]
   drawnName: string | null
   on: { name: string; link: string }
   when: string
+  signed: string
   video: { url: string; still: string; seconds: number | null; ratio: number | null; crop?: Crop } | null
   photo: string | null
   letter: Letter | null
+  /** Its author signed it elsewhere and not here. */
+  unsigned: boolean
+  vouches: {
+    id: number
+    name: string
+    words: string
+    when: string
+    record: string
+    signedInWith: { with: string; link: string | null } | null
+  }[]
+  facts: { words: string; page: string; record: string }[]
   picture: string
 }
 
@@ -98,6 +111,8 @@ export interface RequestPage {
   link: string
   expired: boolean
   document: RequestDocument | null
+  /** The PDF has its page already, and its author has not signed it here. */
+  unsigned: { by: string } | null
 }
 
 export type Page =

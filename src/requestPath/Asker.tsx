@@ -1,6 +1,7 @@
 // For the person who asked: their link to send, and the answers as they come in.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { answersFor, changeAsker, problemOf, putDocument, removeDocument } from './api'
+import { answersFor, changeAsker, problemOf, putDocument, removeDocument, takeDown } from './api'
+import { PutUp } from './AsPer'
 import { Icon } from './icons'
 import { alsoAsked, JUST_MADE, keepAsker } from './keys'
 import LetterFile, { problemWithFile } from './LetterFile'
@@ -144,6 +145,8 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
       </main>
     )
   }
+  // Up already, and its author has yet to sign it here.
+  const waiting = answers.find(piece => piece.unsigned)
   const letterFile = (
     <LetterFile
       name={file.there?.name}
@@ -172,19 +175,31 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         <section className='answer' key={piece.id}>
           <PieceView piece={piece} />
           <Tools piece={piece} />
+          {piece.unsigned && (
+            <p className='your-own'>
+              <button type='button' className='as-link' onClick={() => takeDown(piece.id, accessKey).then(look)}>
+                Remove
+              </button>
+            </p>
+          )}
         </section>
       ))}
 
       <div ref={sendBox} className='send-again'>
-        {count > 0 && !asking ? (
+        {count > 0 && !asking && !waiting ? (
           <button type='button' className='button wide' onClick={() => setAsking(true)}>
             <Icon name='plus' />
             Ask one more person
           </button>
         ) : (
           <>
-            {count > 0 && <h2 className='heading small'>Send your link to one more person</h2>}
-            {view.letter && file.there && letterFile}
+            {count > 0 && (
+              <h2 className='heading small'>
+                {waiting ? `Ask ${waiting.name} to sign it` : 'Send your link to one more person'}
+              </h2>
+            )}
+            {view.letter && file.there && !waiting && letterFile}
+            {file.there?.kind === 'pdf' && !count && <PutUp view={view} token={token} accessKey={accessKey} />}
             <SendBox view={view} name={name} link={link} withFile={file.there?.kind === 'pdf'} />
             {!count && (
               <p className='note'>

@@ -1,5 +1,6 @@
 // A finished letter. Written here, it reads as text at any size; a PDF shows its pages.
 import type { CSSProperties } from 'react'
+import { AsPer } from './AsPer'
 import { Picture, SignerFacts } from './PieceView'
 import type { Letter, Piece, Sheet } from './types'
 
@@ -85,6 +86,7 @@ const LetterView = ({ piece, letter, example }: { piece: Piece; letter: Letter; 
       <Pages pages={letter.pages} href={letter.pdf} />
     )}
     {!example && piece.video && <Picture piece={piece} />}
+    <AsPer piece={piece} example={example} />
     {!example && (
       <div className='who'>
         <SignerFacts piece={piece} />
