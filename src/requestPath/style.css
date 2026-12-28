@@ -15,7 +15,7 @@
   --bad: #b3261e;
   min-height: 100vh;
   min-height: 100dvh;
-  background: #fafaf8;
+  background: var(--paper);
   color: var(--ink);
   font: 400 16px/1.6 var(--ui);
   -webkit-font-smoothing: antialiased;
@@ -156,8 +156,8 @@ body {
   width: 34px;
   height: 34px;
   border-radius: 4px;
-  background: #e3f2f7;
-  color: var(--blue);
+  background: var(--tile);
+  color: var(--mark);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -168,7 +168,7 @@ body {
   max-width: 470px;
 }
 .rq .example {
-  background: #dff2f9;
+  background: var(--panel);
   min-height: 420px;
   display: flow-root;
 }
@@ -526,6 +526,14 @@ body {
   font-size: 19px;
   letter-spacing: 1px;
   line-height: 30px;
+}
+.rq .stars .rest {
+  color: #dcdcd8;
+}
+.rq .stars b {
+  color: var(--gray);
+  font-size: 15px;
+  letter-spacing: 0;
 }
 .rq .quote {
   font: italic 400 20px/1.48 var(--prose);

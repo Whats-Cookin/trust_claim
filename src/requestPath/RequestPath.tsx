@@ -1,8 +1,9 @@
 // The request path: ask, send, answer, keep. The server says which page this is and which view
 // it belongs to; every word that differs between views comes with the view.
 import logo from '../assets/logolinkedtrust.svg'
+import type { CSSProperties } from 'react'
 import { askerKey } from './keys'
-import type { Page } from './types'
+import type { Page, View } from './types'
 import Ask from './Ask'
 import Asker from './Asker'
 import Finished from './Finished'
@@ -35,8 +36,12 @@ const Screen = ({ page }: { page: Page }) => {
   return <Write page={page} preview={!!key && asGuest} />
 }
 
+/** The view's own colors, for style.css. */
+const colors = ({ look }: View) =>
+  ({ '--paper': look.paper, '--panel': look.panel, '--mark': look.mark, '--tile': look.tile } as CSSProperties)
+
 const RequestPath = ({ page }: { page: Page }) => (
-  <div className='rq'>
+  <div className='rq' style={colors(page.view)}>
     <header>
       <a className='logo-link' href='/'>
         <img src={logo} alt='' width={32} height={32} />

@@ -10,12 +10,20 @@ import type { RequestPage } from './types'
 const VideoBox = lazy(() => import('./VideoBox'))
 
 /** For the views that take a rating. */
-const Stars = ({ value, onChange }: { value?: number; onChange: (stars: number) => void }) => (
+const Stars = ({ value, onChange }: { value?: number; onChange: (stars?: number) => void }) => (
   <fieldset className='give-stars'>
     <legend className='unseen'>Stars</legend>
     {[1, 2, 3, 4, 5].map(n => (
       <label key={n} className={value && n <= value ? 'on' : ''}>
-        <input className='unseen' type='radio' name='stars' checked={value === n} onChange={() => onChange(n)} />
+        <input
+          className='unseen'
+          type='radio'
+          name='stars'
+          checked={value === n}
+          onChange={() => onChange(n)}
+          // The same star again takes them back.
+          onClick={() => value === n && onChange(undefined)}
+        />
         <span aria-hidden='true'>★</span>
         <span className='unseen'>{n === 1 ? '1 star' : `${n} stars`}</span>
       </label>
@@ -52,7 +60,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   }, [sentBefore, view.route])
   // In-app browsers get closed mid-sentence.
   useEffect(() => {
-    if (!preview && (words || name || videoUrl)) keepDraft(token, { words, stars, name, videoUrl, key })
+    if (!preview && (words || stars || name || videoUrl)) keepDraft(token, { words, stars, name, videoUrl, key })
   }, [preview, token, words, stars, name, videoUrl, key])
 
   const send = async () => {

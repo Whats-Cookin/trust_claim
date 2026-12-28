@@ -40,7 +40,10 @@ const HowSigned = ({ piece, onTakeDown }: { piece: Piece; onTakeDown?: () => Pro
           </>
         )}
         <dt>Signature</dt>
-        <dd>LinkedTrust signed the words and the name as they were sent, {piece.when}</dd>
+        <dd>
+          LinkedTrust signed the {piece.stars ? 'stars, the words' : 'words'} and the name as they were sent,{' '}
+          {piece.when}
+        </dd>
         <dt>Record</dt>
         <dd>
           <a href={piece.record}>{piece.record.replace(/^https?:\/\//, '')}</a>

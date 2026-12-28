@@ -4,6 +4,7 @@ import { faBookmark } from '@fortawesome/free-solid-svg-icons/faBookmark'
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck'
 import { faCode } from '@fortawesome/free-solid-svg-icons/faCode'
 import { faCommentSms } from '@fortawesome/free-solid-svg-icons/faCommentSms'
+import { faCommentDots } from '@fortawesome/free-solid-svg-icons/faCommentDots'
 import { faCopy } from '@fortawesome/free-solid-svg-icons/faCopy'
 import { faDownload } from '@fortawesome/free-solid-svg-icons/faDownload'
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope'
@@ -25,6 +26,7 @@ const ICONS: Record<string, IconDefinition> = {
   bluesky: faBluesky,
   check: faCheck,
   code: faCode,
+  comment: faCommentDots,
   copy: faCopy,
   download: faDownload,
   email: faEnvelope,

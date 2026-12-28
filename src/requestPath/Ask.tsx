@@ -32,7 +32,7 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
       form.current.querySelector<HTMLInputElement>(`[name=${empty}]`)?.focus()
       return setProblem({
         field: empty,
-        error: empty === 'name' ? 'Enter a name' : 'Enter a link, like linkedin.com/in/you'
+        error: empty === 'name' ? 'Enter a name' : words.linkWrong
       })
     }
     setBusy(true)
@@ -85,7 +85,11 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
           ))}
         </ol>
         <form className='form' ref={form} onSubmit={submit} noValidate>
-          {box('name', words.name, { autoComplete: 'name', autoCapitalize: 'words', enterKeyHint: 'next' })}
+          {box('name', words.name, {
+            autoComplete: view.about === 'ORGANIZATION' ? 'organization' : 'name',
+            autoCapitalize: 'words',
+            enterKeyHint: 'next'
+          })}
           {box('link', words.link, {
             autoComplete: 'url',
             inputMode: 'url',

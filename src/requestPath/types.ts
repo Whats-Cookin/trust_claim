@@ -3,6 +3,8 @@
 export interface View {
   route: string
   stars: boolean
+  about: 'PERSON' | 'ORGANIZATION'
+  look: { paper: string; panel: string; mark: string; tile: string }
   words: {
     title: string
     titleWord: string
@@ -11,6 +13,7 @@ export interface View {
     name: string
     link: string
     linkHint: string
+    linkWrong: string
     asked: string
     write: string
     subject: string

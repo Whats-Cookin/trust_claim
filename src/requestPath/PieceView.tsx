@@ -84,6 +84,7 @@ export const PieceView = ({ piece, example = false }: { piece: Piece; example?: 
       {piece.stars ? (
         <span className='stars' role='img' aria-label={`${piece.stars} of 5 stars`}>
           {'★'.repeat(piece.stars)}
+          <span className='rest'>{'★'.repeat(5 - piece.stars)}</span> <b>{piece.stars}.0</b>
         </span>
       ) : null}
       {piece.words && <p className='quote'>“{piece.words}”</p>}
