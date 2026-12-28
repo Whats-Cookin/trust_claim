@@ -75,7 +75,9 @@ const Present: React.FC = () => {
         } catch (e) {
           // No validations yet
         }
-      } catch (error) {
+      } catch (error: any) {
+        // Private: its record page says so
+        if (error.response?.status === 403) return navigate(`/claims/${id}`, { replace: true })
         console.error('Failed to load claim:', error)
       } finally {
         setLoading(false)

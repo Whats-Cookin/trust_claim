@@ -4,6 +4,9 @@ import { Box, Button, CircularProgress, Link, Typography, useTheme } from '@mui/
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import * as api from '../../api'
 import { BACKEND_BASE_URL } from '../../utils/settings'
+import { signerKey } from '../../requestPath/keys'
+import { isPrivateNode } from '../../utils/privateNode'
+import PrivateClaim, { PrivateRecord } from './PrivateClaim'
 
 declare global {
   namespace JSX {
@@ -48,8 +51,14 @@ const HIDDEN = new Set([
   'lastProcessedAt',
   'processedAt',
   'createdAt',
-  'updatedAt'
+  'updatedAt',
+  'exposure'
 ])
+
+// The badge shows these for a public claim. It can't read a private one, so its signer reads them here.
+const IN_BADGE = ['statement', 'stars']
+// Their name in their own hand is not in the list of files, and has no number.
+const DRAWN_NAME = 0
 
 const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
   const { claimId } = useParams<{ claimId: string }>()
@@ -59,6 +68,8 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
   const [claim, setClaim] = useState<Record<string, any> | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [withheld, setWithheld] = useState<PrivateRecord | null>(null)
+  const [files, setFiles] = useState<{ id: number; url: string; type: string }[]>([])
 
   // The badge web component carries the visual style; reuse it rather than
   // rebuilding the card here.
@@ -73,12 +84,24 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
 
   const load = useCallback(async () => {
     setLoading(true)
+    setWithheld(null)
     try {
-      const res = await api.getClaim(claimId!)
+      const res = await api.getClaim(claimId!).catch(err => {
+        // Private, and this device may have the key it was signed with.
+        const key = err.response?.status === 403 ? signerKey(Number(claimId)) : undefined
+        // A sign-in that has run out is dropped on the way, and then this is read as anyone reads it.
+        if (!err.response) return api.getClaim(claimId!)
+        return key ? api.getOwnClaim(claimId!, key) : Promise.reject(err)
+      })
       // A letter's PDF, and the hash it is signed with.
-      const { claim: saved, document: letter } = res.data as any
+      const { claim: saved, document: letter, images, drawnName } = res.data as any
+      setFiles([...(images ?? []), ...(drawnName ? [{ id: DRAWN_NAME, url: drawnName.url, type: 'image' }] : [])])
       setClaim({ ...saved, ...(letter && { letter: letter.url, letterHash: letter.digestMultibase }) })
-    } catch (err) {
+    } catch (err: any) {
+      if (err.response?.data?.claim?.exposure) {
+        setWithheld({ connects: err.response.data.connects })
+        return
+      }
       console.error('Error fetching claim:', err)
       setError('Could not load this claim.')
     } finally {
@@ -90,8 +113,10 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
     if (claimId) load()
   }, [claimId, load])
 
+  // Private, and theirs
+  const own = !!claim?.exposure
   const rows = Object.entries(claim || {})
-    .filter(([k, v]) => !HIDDEN.has(k) && v !== null && v !== undefined && v !== '')
+    .filter(([k, v]) => (!HIDDEN.has(k) || (own && IN_BADGE.includes(k))) && v !== null && v !== undefined && v !== '')
     .map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)] as [string, string])
 
   const line = theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.12)' : '#E6E9EE'
@@ -122,24 +147,48 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
           <Typography sx={{ color: 'error.main', fontSize: 16 }}>{error}</Typography>
         )}
 
-        {!loading && !error && claimId && (
+        {!loading && withheld && (
           <>
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                // The component caps a card at 480px; widen it here so the
-                // detail page reads as a larger version of the same thing.
-                '& linked-badge': { width: '100%' },
-                '& linked-badge::part(badge)': { maxWidth: 'none' }
-              }}
-            >
-              <linked-badge
-                claim-id={claimId}
-                theme={isDarkMode ? 'dark' : 'light'}
-                api-base={BACKEND_BASE_URL}
-              />
-            </Box>
+            <PrivateClaim {...withheld} />
+            <Link href={`/explore/${claimId}`} sx={{ display: 'inline-block', fontSize: 14.5, mt: 3 }}>
+              Explore the graph
+            </Link>
+          </>
+        )}
+
+        {!loading && !error && !withheld && claimId && (
+          <>
+            {own ? (
+              <>
+                <Typography sx={{ color: muted, fontSize: 18, fontWeight: 600 }}>Private</Typography>
+                {files.map(file => (
+                  <Box
+                    key={file.id}
+                    component={file.type === 'video' ? 'video' : 'img'}
+                    src={`${file.url.startsWith('/') ? BACKEND_BASE_URL : ''}${file.url}`}
+                    {...(file.type === 'video' ? { controls: true, playsInline: true } : { alt: '' })}
+                    sx={{ display: 'block', maxWidth: '100%', maxHeight: file.id === DRAWN_NAME ? 96 : 480, mt: 2, bgcolor: '#fff' }}
+                  />
+                ))}
+              </>
+            ) : (
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  // The component caps a card at 480px; widen it here so the
+                  // detail page reads as a larger version of the same thing.
+                  '& linked-badge': { width: '100%' },
+                  '& linked-badge::part(badge)': { maxWidth: 'none' }
+                }}
+              >
+                <linked-badge
+                  claim-id={claimId}
+                  theme={isDarkMode ? 'dark' : 'light'}
+                  api-base={BACKEND_BASE_URL}
+                />
+              </Box>
+            )}
 
             {rows.length > 0 && (
               <Box
@@ -171,9 +220,9 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
                         href={v}
                         target='_blank'
                         rel='noopener noreferrer'
-                        sx={{ fontSize: 14.5, wordBreak: 'break-all' }}
+                        sx={{ fontSize: 14.5, wordBreak: 'break-all', ...(isPrivateNode(v) && { color: muted }) }}
                       >
-                        {v.replace(/^https?:\/\/(www\.)?/, '')}
+                        {isPrivateNode(v) ? 'Private' : v.replace(/^https?:\/\/(www\.)?/, '')}
                       </Link>
                     ) : (
                       <Typography sx={{ fontFamily: serif, fontSize: 14.5, wordBreak: 'break-word' }}>
@@ -189,12 +238,16 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
               <Link href={`/explore/${claimId}`} sx={{ fontSize: 14.5 }}>
                 Explore the graph
               </Link>
-              <Link href={`/report/${claimId}`} sx={{ fontSize: 14.5 }}>
-                Full report
-              </Link>
-              <Link href={`/badge/${claimId}`} sx={{ fontSize: 14.5 }}>
-                Embed this
-              </Link>
+              {!own && (
+                <>
+                  <Link href={`/report/${claimId}`} sx={{ fontSize: 14.5 }}>
+                    Full report
+                  </Link>
+                  <Link href={`/badge/${claimId}`} sx={{ fontSize: 14.5 }}>
+                    Embed this
+                  </Link>
+                </>
+              )}
             </Box>
           </>
         )}

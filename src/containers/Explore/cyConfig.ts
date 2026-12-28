@@ -1,6 +1,7 @@
 import cytoscape from 'cytoscape'
 import { Theme } from '@mui/material'
 import { nodeColors, edgeColors, primaryColors } from '../../theme/colors'
+import { isPrivate } from './graph.utils'
 
 const truncateLabel = (label: string, maxLength: number) => {
   if (label.length <= maxLength) {
@@ -11,6 +12,9 @@ const truncateLabel = (label: string, maxLength: number) => {
 
 // Centralized color picker function
 export const getNodeColor = (data: any): string => {
+  // Paler than any other node
+  if (isPrivate(data)) return '#E5E7EB'
+
   const entType = data.entType || data.entityType || 'UNKNOWN'
   const isRating = data.claim === 'rated' || data.stars !== undefined
   const isImpact = data.claim === 'impact' || data.label?.toLowerCase().includes('impact')
@@ -231,6 +235,15 @@ const cyConfig = (containerRef: any, theme: Theme, layoutName: string, layoutOpt
                     <div class="node-image-circle" style="background-image: url(${data.image || data.thumbnail})"></div>
                     <div class="node-label-below">${truncateLabel(data.label, 30)}</div>
                   </div>
+                </div>
+              `
+              } else if (isPrivate(data)) {
+                return `
+                <div class="custom-node-container ${nodeTypeClass} node-private"
+                     style="background-color: ${bgColor}; ${
+                  isClaim ? 'width: 140px; height: 70px;' : 'width: 80px; height: 80px; min-height: 80px; border-radius: 50%;'
+                }">
+                  <div class="node-label">${data.label}</div>
                 </div>
               `
               } else {

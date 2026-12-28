@@ -138,3 +138,10 @@
 .node-organization:not(.node-with-image) {
   border-radius: 50%;
 }
+
+/* Private: it is there, and that is all it shows */
+.node-private {
+  color: #4B5563;
+  border: 1px dashed #9CA3AF;
+  text-shadow: none;
+}

@@ -34,6 +34,9 @@ import type {
 export const createClaim = (data: any) => axios.post<{ claim: Claim }>('/api/claims', data)
 
 export const getClaim = (id: string | number) => axios.get<{ claim: Claim }>(`/api/claims/${id}`)
+/** The same for whoever holds the key it was signed with. */
+export const getOwnClaim = (id: string | number, key: string) =>
+  axios.get<{ claim: Claim }>(`/api/claims/${id}`, { headers: { 'x-lt-request-key': key } })
 
 export const getClaimsBySubject = (uri: string) =>
   axios.get<{ claims: Claim[] }>(`/api/claims/subject/${encodeURIComponent(uri)}`)

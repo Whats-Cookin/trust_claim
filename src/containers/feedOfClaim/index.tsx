@@ -31,6 +31,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import * as api from '../../api'
 import Loader from '../../components/Loader'
 import IntersectionObservee from '../../components/IntersectionObservee'
+import { isPrivateNode } from '../../utils/privateNode'
 import { BACKEND_BASE_URL } from '../../utils/settings'
 import { AddCircleOutlineOutlined } from '@mui/icons-material'
 import MainContainer from '../../components/MainContainer'
@@ -80,6 +81,7 @@ const extractProfileName = (url: string) => {
 }
 
 const extractSourceName = (url: string) => {
+  if (isPrivateNode(url)) return 'Private'
   const regex = /linkedin\.com\/(?:in|company)\/([^\\/]+)(?:\/.*)?/
   const match = regex.exec(url)
   return match ? match[1].replace(/\./g, ' ') : url

@@ -20,6 +20,7 @@ import Badge from '../../containers/feedOfClaim/Badge'
 import { EntityType } from '../../types/entities'
 import { extractProfileName } from '../../utils/string.utils'
 import axios from '../../axiosInstance'
+import { isPrivate } from '../../containers/Explore/graph.utils'
 
 interface GraphDetailModalProps {
   open: boolean
@@ -88,7 +89,7 @@ const GraphDetailModal: React.FC<GraphDetailModalProps> = ({
       rawKeys: data?.raw ? Object.keys(data.raw) : []
     })
 
-    if (open && type === 'node' && isClaimNode && claimId && !claimData) {
+    if (open && type === 'node' && isClaimNode && claimId && !claimData && !isPrivate(data)) {
       setLoading(true)
       console.log('[GraphDetailModal] Fetching claim data for claimId:', claimId)
       axios
@@ -119,6 +120,8 @@ const GraphDetailModal: React.FC<GraphDetailModalProps> = ({
     // Clean image URL by removing query parameters
     const imageUrl = (data.image || data.thumbnail || '').replace(/\?.+$/, '')
     const isClaimNode = data.entType === EntityType.CLAIM || data.entityType === EntityType.CLAIM
+    // Private: there is nothing here but that it is
+    const greyed = isPrivate(data)
 
     // Use fetched claim data, or fall back to what's available on the node
     const displayClaimData = claimData || data.claim || data.raw?.claim || {}
@@ -179,7 +182,7 @@ const GraphDetailModal: React.FC<GraphDetailModalProps> = ({
           </Typography>
 
           {/* Entity type for non-claim nodes */}
-          {!isClaimNode && data.entType && (
+          {!isClaimNode && !greyed && data.entType && (
             <Typography variant='body2' color='text.secondary' align='center' sx={{ mb: 1 }}>
               {data.entType}
             </Typography>
@@ -220,7 +223,7 @@ const GraphDetailModal: React.FC<GraphDetailModalProps> = ({
           )}
 
           {/* URI link for non-claim nodes */}
-          {!isClaimNode && data.nodeUri && (
+          {!isClaimNode && !greyed && data.nodeUri && (
             <Typography
               variant='body2'
               align='center'
@@ -303,7 +306,7 @@ const GraphDetailModal: React.FC<GraphDetailModalProps> = ({
             <>
               <Button
                 component={Link}
-                to={`/report/${claimId}`}
+                to={greyed ? `/claims/${claimId}` : `/report/${claimId}`}
                 startIcon={<FeedOutlinedIcon sx={{ fontSize: 14 }} />}
                 variant='text'
                 size='small'
@@ -336,7 +339,7 @@ const GraphDetailModal: React.FC<GraphDetailModalProps> = ({
             </>
           )}
 
-          {checkAuth() && (
+          {checkAuth() && !greyed && (
             <Button
               component={Link}
               to={

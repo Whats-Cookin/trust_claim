@@ -8,7 +8,7 @@ import { BACKEND_BASE_URL } from '../../utils/settings'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Box, useMediaQuery, useTheme, Fab, Tooltip } from '@mui/material'
 import GraphinfButton from './GraphInfButton'
-import { parseMultipleNodes, parseSingleNode, mergeSameAsNodes } from './graph.utils'
+import { isPrivate, parseMultipleNodes, parseSingleNode, mergeSameAsNodes } from './graph.utils'
 import cytoscapeNodeHtmlLabel from 'cytoscape-node-html-label'
 import './CustomNodeStyles.css'
 import GraphDetailModal from '../../components/GraphDetailModal'
@@ -239,6 +239,7 @@ const Explore = (homeProps: IHomeProps) => {
       if (fullNodeData && nodeId) {
         // Shift+click: navigate to Add Claim page
         if (originalEvent.shiftKey) {
+          if (isPrivate(fullNodeData)) return
           const nodeUri = fullNodeData.nodeUri || fullNodeData.uri || ''
           const nodeName = fullNodeData.label || fullNodeData.name || ''
           const isClaimNode = fullNodeData.entType === 'CLAIM' || fullNodeData.entityType === 'CLAIM'
@@ -266,7 +267,7 @@ const Explore = (homeProps: IHomeProps) => {
     event.preventDefault()
     const edgeData = event?.target?.data('raw')
 
-    if (edgeData) {
+    if (edgeData && !isPrivate(edgeData)) {
       setModalData(edgeData)
       setStartNode(edgeData.startNode)
       setEndNode(edgeData.endNode)
@@ -301,7 +302,7 @@ const Explore = (homeProps: IHomeProps) => {
       setModalData(data)
       setModalType('node')
       setModalOpen(true)
-    } else if (element.isEdge() && data) {
+    } else if (element.isEdge() && data && !isPrivate(data.raw)) {
       // Show edge details modal on right-click
       setModalData(data)
       setStartNode(data.startNode)
@@ -324,7 +325,7 @@ const Explore = (homeProps: IHomeProps) => {
       cy.elements().remove()
 
       // Check if this is a CLAIM node - if so, we can use the graph endpoint
-      if (modalData && (modalData.entType === 'CLAIM' || modalData.entityType === 'CLAIM')) {
+      if (modalData && !isPrivate(modalData) && (modalData.entType === 'CLAIM' || modalData.entityType === 'CLAIM')) {
         // For claim nodes, use the graph endpoint which gives a better 2-hop view
         const claimRes = await api.getGraph(nodeId)
         let { nodes, edges } = parseMultipleNodes(claimRes.data.nodes || claimRes.data)
@@ -382,7 +383,9 @@ const Explore = (homeProps: IHomeProps) => {
     try {
       // Use claim ID directly - backend expects numeric ID
       console.log('Fetching graph for claim ID:', claimId)
-      const claimRes = await api.getGraph(claimId)
+      // /explore/node-<id> starts from a node
+      const node = /^node-(\d+)$/.exec(claimId)
+      const claimRes = await (node ? api.getNode(node[1]) : api.getGraph(claimId))
       console.log('Graph API response:', claimRes.data)
 
       if (!cy) {

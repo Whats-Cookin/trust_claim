@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import * as api from '../../api'
-import { Link as RouterLink, useParams } from 'react-router-dom'
+import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom'
 import { BACKEND_BASE_URL } from '../../utils/settings'
 import {
   Typography,
@@ -21,6 +21,7 @@ import {
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import type { Claim } from '../../api/types'
+import { isPrivateNode } from '../../utils/privateNode'
 
 // Styled Components - minimal, content-first
 const PageContainer = styled(Box)(({ theme }) => ({
@@ -113,6 +114,7 @@ interface ClaimReportData {
 const ClaimReport: React.FC = () => {
   const theme = useTheme()
   const { claimId } = useParams<{ claimId: string }>()
+  const navigate = useNavigate()
   const [reportData, setReportData] = useState<ClaimReportData | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
@@ -172,7 +174,9 @@ const ClaimReport: React.FC = () => {
         }
 
         setReportData(processedData)
-      } catch (err) {
+      } catch (err: any) {
+        // Private: its record page says so
+        if (err.response?.status === 403) return navigate(`/claims/${claimId}`, { replace: true })
         console.error('Error fetching report data:', err)
         setError(err instanceof Error ? err.message : 'Failed to fetch report data')
       } finally {
@@ -245,7 +249,7 @@ const ClaimReport: React.FC = () => {
                 {subjectDescrip}
               </Typography>
             )}
-            {subjectUri && (
+            {subjectUri && !isPrivateNode(subjectUri) && (
               <Typography
                 component='a'
                 href={subjectUri}
@@ -304,7 +308,7 @@ const ClaimReport: React.FC = () => {
                   variant='body2'
                   sx={{ color: 'primary.main' }}
                 >
-                  {claim.sourceURI}
+                  {isPrivateNode(claim.sourceURI) ? 'Private' : claim.sourceURI}
                 </Typography>
               </Typography>
             )}

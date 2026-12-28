@@ -52,8 +52,18 @@ const edgeStylesByClaimType: any = {
   object: { color: '#999999', style: 'dashed', width: 1, arrow: 'triangle' },
   source: { color: '#BBBBBB', style: 'dashed', width: 1, arrow: 'triangle' },
 
-  default: { color: edgeColors.default, style: 'solid', width: 2, arrow: 'triangle' }
+  default: { color: edgeColors.default, style: 'solid', width: 2, arrow: 'triangle' },
+
+  // To or from something private
+  private: { color: '#C4C9D1', style: 'dashed', width: 1, arrow: 'none' }
 }
+
+/** Private claims and nodes come with a level and nothing else about them. */
+const isPrivate = (item: any): boolean => !!item?.exposure && item.exposure !== 'PUBLIC'
+const styleOf = (e: any) =>
+  [e, e.startNode, e.endNode].some(isPrivate)
+    ? edgeStylesByClaimType.private
+    : edgeStylesByClaimType[e.label || ''] || edgeStylesByClaimType.default
 
 const isValidUrl = (urlString: string) => {
   var inputElement = document.createElement('input')
@@ -194,7 +204,7 @@ const parseMultipleNodes = (data: any) => {
           const edgeId = e.id.toString()
           if (!existingEdgeIds.has(edgeId)) {
             const edgeLabel = e.label || ''
-            const edgeStyle = edgeStylesByClaimType[edgeLabel] || edgeStylesByClaimType.default
+            const edgeStyle = styleOf(e)
             edges.push({
               data: {
                 id: edgeId,
@@ -219,7 +229,7 @@ const parseMultipleNodes = (data: any) => {
           const edgeId = e.id.toString()
           if (!existingEdgeIds.has(edgeId)) {
             const edgeLabel = e.label || ''
-            const edgeStyle = edgeStylesByClaimType[edgeLabel] || edgeStylesByClaimType.default
+            const edgeStyle = styleOf(e)
             edges.push({
               data: {
                 id: edgeId,
@@ -293,6 +303,7 @@ const getNodeData = (node: any) => {
       entityData: node.entityData,
       confidence: node.confidence,
       stars: node.stars,
+      exposure: isPrivate(node) ? node.exposure : undefined, // Drawn greyed
       claim: node.claim, // Include claim type for proper coloring
       amt: node.amt, // Include amount for impact nodes
       uri: uri,
@@ -359,7 +370,7 @@ const parseSingleNode = (
 
       // Edges are structural relationships: subject, object, source
       const edgeLabel = e.label || ''
-      const edgeStyle = edgeStylesByClaimType[edgeLabel] || edgeStylesByClaimType.default
+      const edgeStyle = styleOf(e)
 
       edges.push({
         data: {
@@ -414,7 +425,7 @@ const parseSingleNode = (
 
       // Edges are structural relationships: subject, object, source
       const edgeLabel = e.label || ''
-      const edgeStyle = edgeStylesByClaimType[edgeLabel] || edgeStylesByClaimType.default
+      const edgeStyle = styleOf(e)
 
       edges.push({
         data: {
@@ -584,4 +595,4 @@ const mergeSameAsNodes = (nodes: any[], edges: any[], enabled: boolean = true): 
   return { nodes: mergedNodes, edges: mergedEdges }
 }
 
-export { parseClaims, parseMultipleNodes, parseSingleNode, mergeSameAsNodes }
+export { isPrivate, parseClaims, parseMultipleNodes, parseSingleNode, mergeSameAsNodes }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { parseSingleNode, parseMultipleNodes, parseClaims, mergeSameAsNodes } from './graph.utils'
+import { isPrivate, parseSingleNode, parseMultipleNodes, parseClaims, mergeSameAsNodes } from './graph.utils'
+import { getNodeColor } from './cyConfig'
 
 describe('graph.utils deduplication', () => {
   describe('parseSingleNode', () => {
@@ -592,5 +593,27 @@ describe('graph.utils deduplication', () => {
       expect(nodes[0].data.label).toBe('Alice')
       expect(nodes[1].data.label).toBe('Bob')
     })
+  })
+})
+
+describe('private claims and nodes', () => {
+  const place = { id: 'claim-500000001', name: 'Private', nodeUri: 'https://example.com/claims/500000001', entType: 'CLAIM', claimId: 500000001, exposure: 'PRIVATE' }
+  const edge = { id: 'claim-500000001-1', startNodeId: place.id, endNodeId: 1, label: '', exposure: 'PRIVATE', startNode: place }
+
+  it('are drawn greyed, and the edge to them says nothing', () => {
+    const { nodes, edges } = parseMultipleNodes([
+      { id: 1, name: 'Ada', nodeUri: 'https://example.com/ada', entType: 'PERSON', edgesFrom: [], edgesTo: [edge] }
+    ])
+    expect(nodes.map((n: any) => [n.data.label, n.data.exposure])).toEqual([
+      ['Ada', undefined],
+      ['Private', 'PRIVATE']
+    ])
+    expect(edges[0].data).toMatchObject({ source: place.id, target: '1', relation: '', arrow: 'none' })
+    expect(getNodeColor(nodes[1].data)).not.toBe(getNodeColor({ ...nodes[1].data, exposure: undefined }))
+  })
+
+  it('leave public ones as they were', () => {
+    expect(isPrivate({ exposure: undefined })).toBe(false)
+    expect(isPrivate({ exposure: 'PUBLIC' })).toBe(false)
   })
 })
