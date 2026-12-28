@@ -173,6 +173,8 @@ const EndorseRequest: React.FC = () => {
       const { isSuccess, message, claimId: newId } = await createClaim(
         {
           subject: subjectUri,
+          // The request being answered: lets a signed-out visitor post here.
+          answersClaimId: Number(claimId),
           // Stars make it a rating; without them it's a plain endorsement,
           // not a rating that happens to be blank.
           claim: stars && stars > 0 ? 'rated' : 'is_vouched_for',
