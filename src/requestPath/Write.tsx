@@ -60,7 +60,9 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   }, [sentBefore, view.route])
   // In-app browsers get closed mid-sentence.
   useEffect(() => {
-    if (!preview && (words || stars || name || videoUrl)) keepDraft(token, { words, stars, name, videoUrl, key })
+    if (preview) return
+    if (words || stars || name || videoUrl) keepDraft(token, { words, stars, name, videoUrl, key })
+    else dropDraft(token)
   }, [preview, token, words, stars, name, videoUrl, key])
 
   const send = async () => {
