@@ -150,6 +150,12 @@ body {
   align-items: center;
   font-weight: 600;
 }
+.rq .own-page {
+  display: flex;
+  max-width: 470px;
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
 .rq .tile {
   width: 34px;
   height: 34px;

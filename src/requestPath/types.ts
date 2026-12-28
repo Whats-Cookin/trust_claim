@@ -5,6 +5,8 @@ export interface View {
   stars: boolean
   /** Its answers are letters. */
   letter?: boolean
+  /** Routes of views a person may take for this one. */
+  kin?: string[]
   about: 'PERSON' | 'ORGANIZATION'
   look: { paper: string; panel: string; mark: string; tile: string }
   words: {

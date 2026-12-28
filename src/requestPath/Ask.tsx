@@ -19,6 +19,9 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
   }, [asked, view.route])
   if (asked) return null
 
+  // They asked on a page much like this one: a nonprofit's testimonials are not under a business's.
+  const [elsewhere] = useState(() => (view.kin ?? []).flatMap(route => askedOn(route) ?? []))
+
   // For a letter: the one they already have.
   const [file, setFile] = useState<File>()
   const [fileProblem, setFileProblem] = useState<string>()
@@ -50,6 +53,12 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
             </li>
           ))}
         </ol>
+        {elsewhere.map(own => (
+          <a key={own.token} className='button plain own-page' href={`/${own.view}/${own.token}`}>
+            <Icon name='user' />
+            Your {words.many} for {own.name}
+          </a>
+        ))}
         <NameAndLink
           view={view}
           button='Get my link'

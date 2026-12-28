@@ -10,7 +10,7 @@ import {
   Typography,
   useMediaQuery
 } from '@mui/material'
-import { Home, DarkMode, Logout, Login } from '@mui/icons-material'
+import { DynamicFeed, DarkMode, Logout, Login } from '@mui/icons-material'
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight'
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft'
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
@@ -119,9 +119,9 @@ const Sidebar: React.FC<SidebarProps> = ({
         </ListItemButton>
 
         <ListItemButton sx={{ gap: '20px', ...getActiveStyle('/feed') }} onClick={() => navigate('/feed')}>
-          <Home sx={iconStyle} />
+          <DynamicFeed sx={iconStyle} />
           <ListItemText
-            primary='Home'
+            primary='Feed'
             sx={{ display: isOpen ? 'block' : 'none', transition: 'all 0.3s' }}
             primaryTypographyProps={{ variant: 'body2' }}
           />

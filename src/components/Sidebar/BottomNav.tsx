@@ -1,7 +1,7 @@
 import React from 'react'
 import { BottomNavigation, BottomNavigationAction } from '@mui/material'
 import {
-  Home,
+  DynamicFeed,
   AddCircleOutlineOutlined,
   LightModeOutlined,
   DarkMode,
@@ -52,8 +52,8 @@ const BottomNav: React.FC<BottomNavProps> = ({ isAuth, toggleTheme, isDarkMode, 
       showLabels
     >
       <BottomNavigationAction
-        label='Home'
-        icon={<Home />}
+        label='Feed'
+        icon={<DynamicFeed />}
         onClick={() => navigate('/feed')}
         sx={{ ...getActiveStyle('/feed'), color: theme.palette.sidecolor }}
       />

@@ -52,8 +52,8 @@ describe('Sidebar component', () => {
       </MemoryRouter>
     )
 
-    const homeButton = screen.getByText('Home')
-    expect(homeButton).toBeInTheDocument()
+    const feedButton = screen.getByText('Feed')
+    expect(feedButton).toBeInTheDocument()
 
     const createButton = screen.getByText('Claim')
     expect(createButton).toBeInTheDocument()
@@ -79,8 +79,8 @@ describe('Sidebar component', () => {
       </MemoryRouter>
     )
 
-    const homeButton = screen.getByText('Home')
-    expect(homeButton).toBeInTheDocument()
+    const feedButton = screen.getByText('Feed')
+    expect(feedButton).toBeInTheDocument()
 
     const loginButton = screen.getByText('Login')
     expect(loginButton).toBeInTheDocument()
