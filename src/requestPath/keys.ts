@@ -2,6 +2,8 @@
 // answers, and the signer's, which lets them add to what they signed. A key also travels in the
 // #fragment of its own page's address, which browsers never send to a server.
 
+import type { Letterhead, Said } from './api'
+
 export interface Asked {
   view: string
   token: string
@@ -18,10 +20,7 @@ export interface Signed {
   /** They have sent it on to the person who asked. */
   sent?: boolean
 }
-export interface Draft {
-  words?: string
-  stars?: number
-  name?: string
+export interface Draft extends Partial<Said> {
   videoUrl?: string
   key?: string
 }
@@ -48,6 +47,7 @@ export const JUST_MADE = 'new'
 
 const ASKED = 'lt_asked'
 const SIGNED = 'lt_signed'
+const LETTERHEAD = 'lt_letterhead'
 
 export const askedOn = (view: string): Asked | undefined => read<Asked[]>(ASKED, []).find(a => a.view === view)
 /** The request this device made for the person at this link. */
@@ -96,6 +96,9 @@ export const signerKey = (id: number): string | undefined => {
 }
 export const keepSigned = (signed: Signed) =>
   write(SIGNED, [signed, ...read<Signed[]>(SIGNED, []).filter(s => s.id !== signed.id)])
+/** The letterhead last used on this device, for whoever writes more than one letter. */
+export const letterhead = (): Partial<Letterhead> => read<Partial<Letterhead>>(LETTERHEAD, {})
+export const keepLetterhead = (letter: Letterhead) => write(LETTERHEAD, letter)
 /** The name last signed with on this device. */
 export const signerName = (): string => read<Signed[]>(SIGNED, []).find(s => s.name)?.name ?? ''
 /** Their name, corrected. */
@@ -104,6 +107,8 @@ export const keepName = (id: number, name: string) =>
     SIGNED,
     read<Signed[]>(SIGNED, []).map(s => (s.id === id ? { ...s, name } : s))
   )
+/** The link an answer came in on. */
+export const tokenOf = (id: number): string | undefined => read<Signed[]>(SIGNED, []).find(s => s.id === id)?.token
 export const sentOn = (id: number): boolean => !!read<Signed[]>(SIGNED, []).find(s => s.id === id)?.sent
 export const keepSent = (id: number) =>
   write(

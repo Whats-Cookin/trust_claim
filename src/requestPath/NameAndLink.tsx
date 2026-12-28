@@ -13,9 +13,11 @@ interface NameAndLinkProps {
   className?: string
   onSend: (name: string, link: string) => Promise<void>
   children?: ReactNode
+  /** More of the form, above its button. */
+  extra?: ReactNode
 }
 
-const NameAndLink = ({ view, start, button, className = 'form', onSend, children }: NameAndLinkProps) => {
+const NameAndLink = ({ view, start, button, className = 'form', onSend, children, extra }: NameAndLinkProps) => {
   const { words } = view
   const [busy, setBusy] = useState(false)
   const [problems, setProblems] = useState<Problems>({})
@@ -73,6 +75,7 @@ const NameAndLink = ({ view, start, button, className = 'form', onSend, children
         enterKeyHint: 'go',
         placeholder: words.linkHint
       })}
+      {extra}
       <Problem>{problems['']}</Problem>
       <button className='button' disabled={busy}>
         {busy ? 'One moment' : button}

@@ -1,25 +1,28 @@
 // For the signer. It is saved and signed, and nobody has told the person who asked: sending it on
 // comes first. What they add later shows at the same address, so nothing is lost by sending now.
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Additions from './Additions'
 import Edit from './Edit'
 import { Icon } from './icons'
-import { keepSent, sentOn } from './keys'
+import { requestAgain } from './api'
+import { keepSent, sentOn, tokenOf } from './keys'
 import { PieceView } from './PieceView'
 import { CopyButton, hasShareSheet, OwnApps, share } from './sharing'
-import type { Piece, View } from './types'
+import type { Piece, RequestDocument, View } from './types'
 
 /** The signer's to correct or take down. */
-const YourOwn = ({ piece, onEdit, onDelete }: { piece: Piece; onEdit: () => void; onDelete: () => Promise<void> }) => {
+const YourOwn = ({ piece, onEdit, onDelete }: { piece: Piece; onEdit?: () => void; onDelete: () => Promise<void> }) => {
   const [sure, setSure] = useState(false)
   const [failed, setFailed] = useState(false)
   if (!sure) {
     return (
       <p className='your-own'>
-        <button type='button' className='as-link' onClick={onEdit}>
-          Edit
-        </button>
+        {onEdit && (
+          <button type='button' className='as-link' onClick={onEdit}>
+            Edit
+          </button>
+        )}
         <button type='button' className='as-link' onClick={() => setSure(true)}>
           Delete
         </button>
@@ -56,6 +59,17 @@ interface AfterSendingProps {
 
 const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, children }: AfterSendingProps) => {
   const [editing, setEditing] = useState(false)
+  // A PDF is signed again from the file they were sent, which this device can still open.
+  const [document, setDocument] = useState<RequestDocument | null>(null)
+  const token = tokenOf(piece.id)
+  const fromPdf = !!piece.letter && !piece.letter.sheet
+  useEffect(() => {
+    if (fromPdf && token)
+      requestAgain(view.route, token).then(
+        page => setDocument(page.document),
+        () => undefined
+      )
+  }, [fromPdf, token, view.route])
   const [sent, setSent] = useState(() => sentOn(piece.id))
   const pieceBox = useRef<HTMLDivElement>(null)
   const message = `${view.words.tell}\n${piece.address}`
@@ -81,6 +95,7 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
         view={view}
         piece={piece}
         signerKey={signerKey}
+        document={document}
         onSigned={() => onAdded().then(() => edit(false))}
         onClose={() => edit(false)}
       />
@@ -112,7 +127,7 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
       <div ref={pieceBox} className='signed-piece'>
         <PieceView piece={piece} />
       </div>
-      <YourOwn piece={piece} onEdit={() => edit(true)} onDelete={onDelete} />
+      <YourOwn piece={piece} onEdit={fromPdf && !document ? undefined : () => edit(true)} onDelete={onDelete} />
       <Additions
         piece={piece}
         here={`/${view.route}/${piece.id}`}

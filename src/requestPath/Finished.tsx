@@ -9,6 +9,12 @@ import { PersonLink, PieceView } from './PieceView'
 import Tools from './Tools'
 import type { Piece, View } from './types'
 
+const WRITTEN = {
+  drawn: 'Drawn by the signer on this page',
+  typed: 'Their typed name, in a script',
+  before: 'On the PDF when it came'
+}
+
 const HowSigned = ({ piece }: { piece: Piece }) => (
   <details className='how-signed'>
     <summary>How this was signed</summary>
@@ -31,6 +37,18 @@ const HowSigned = ({ piece }: { piece: Piece }) => (
           </dd>
         </Fragment>
       ))}
+      {piece.letter?.sheet?.org && (
+        <>
+          <dt>Organization</dt>
+          <dd>As {piece.name} typed it</dd>
+        </>
+      )}
+      {piece.letter && (
+        <>
+          <dt>Written name</dt>
+          <dd>{WRITTEN[piece.letter.signature]}</dd>
+        </>
+      )}
       {piece.drawnName && (
         <>
           <dt>Drawn name</dt>
@@ -39,7 +57,8 @@ const HowSigned = ({ piece }: { piece: Piece }) => (
       )}
       <dt>Signature</dt>
       <dd>
-        LinkedTrust signed the {piece.stars ? 'stars, the words' : 'words'} and the name as they were sent, {piece.when}
+        LinkedTrust signed the {piece.letter ? 'letter, its PDF' : piece.stars ? 'stars, the words' : 'words'} and the
+        name as they were sent, {piece.when}
       </dd>
       <dt>Record</dt>
       <dd>
@@ -72,9 +91,10 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
       </div>
     </>
   )
+  const wide = piece.letter ? 'middle for-letter' : 'middle'
   if (key) {
     return (
-      <main className='middle'>
+      <main className={wide}>
         <AfterSending
           view={view}
           piece={piece}
@@ -93,7 +113,7 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
     )
   }
   return (
-    <main className='middle'>
+    <main className={wide}>
       <h1 className='heading with-link'>{piece.on.name}</h1>
       <PersonLink href={piece.on.link} />
       <div className='finished'>
@@ -102,6 +122,13 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
       {/* Most who open this only read it. The person it is about finds their name here, on any device. */}
       {taking ? (
         <Tools piece={piece} />
+      ) : piece.letter ? (
+        <div className='take'>
+          <a href={piece.letter.pdf} target='_blank' rel='noopener noreferrer'>
+            <Icon name='file' />
+            PDF
+          </a>
+        </div>
       ) : (
         <button type='button' className='button plain wide for-them' onClick={() => setTaking(true)}>
           <Icon name='download' />

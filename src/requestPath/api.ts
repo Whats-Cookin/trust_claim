@@ -1,6 +1,6 @@
 import axios from '../axiosInstance'
 import { checkAuth } from '../utils/authUtils'
-import type { Piece, RequestPage } from './types'
+import type { Piece, RequestDocument, RequestPage, Sheet } from './types'
 
 const KEY_HEADER = 'x-lt-request-key'
 const TOKEN_HEADER = 'x-lt-request-token'
@@ -67,34 +67,70 @@ export const changeAsker = async (
 ): Promise<{ name: string; link: string }> =>
   (await axios.put(`/api/testimonial-requests/${token}`, { name, link }, { headers: { [KEY_HEADER]: key } })).data
 
+/** The letter they already have, for whoever opens their link. */
+export const putDocument = async (token: string, key: string, file: File): Promise<RequestDocument> => {
+  const body = new FormData()
+  body.append('document', file)
+  const url = `/api/testimonial-requests/${token}/document`
+  // The type is left to the browser: it adds the boundary between the parts.
+  const headers = { [KEY_HEADER]: key, 'Content-Type': undefined as unknown as string }
+  return (await axios.put(url, body, { headers, timeout: 120000 })).data.document
+}
+export const removeDocument = async (token: string, key: string) => {
+  await axios.delete(`/api/testimonial-requests/${token}/document`, { headers: { [KEY_HEADER]: key } })
+}
+
 export const answersFor = async (token: string, key: string): Promise<Piece[]> =>
   (await axios.get(`/api/testimonial-requests/${token}/answers`, { headers: { [KEY_HEADER]: key } })).data.answers
 
+export type Letterhead = Omit<Sheet, 'heading'>
 export interface Said {
   words: string
   name: string
   stars?: number
+  /** A letter's own boxes. */
+  letter?: Letterhead
+  /** The words, while they are still in the boxes that ask for them one by one. */
+  parts?: string[]
+  /** Their name as they drew it: an SVG path. Empty: as they typed it. */
+  ink?: string
+  /** They were sent a PDF, and write the letter themselves instead. */
+  ownWords?: boolean
+  /** Their signature was on the PDF when it came. */
+  signedBefore?: boolean
 }
+/** What goes to the server. `file` is the hash of the PDF they read, so nobody signs another one. */
+const toSend = ({ parts: _, ownWords, signedBefore, ...said }: Said, document?: RequestDocument | null) =>
+  document?.kind === 'pdf' && !ownWords
+    ? { name: said.name, ink: signedBefore ? '' : said.ink, signedBefore, file: document.digest }
+    : said
 
 /** `about` is the link the signer was shown, so nobody signs for another one. */
 export const sendAnswer = async (
   token: string,
   key: string,
-  answer: Said & { videoUrl?: string; about: string }
+  { videoUrl, about, document, ...said }: Said & { videoUrl?: string; about: string; document?: RequestDocument | null }
 ): Promise<number> =>
   signedInOrOut(
     async () =>
       (
-        await axios.post(`/api/testimonial-requests/${token}/answers`, answer, {
-          headers: { [KEY_HEADER]: key },
-          timeout: 30000
-        })
+        await axios.post(
+          `/api/testimonial-requests/${token}/answers`,
+          { ...toSend(said, document), videoUrl, about },
+          {
+            headers: { [KEY_HEADER]: key },
+            timeout: 60000
+          }
+        )
       ).data.claim.id
   )
 
-export const correctAnswer = async (id: number, key: string, said: Said) =>
+export const correctAnswer = async (id: number, key: string, said: Said, document?: RequestDocument | null) =>
   signedInOrOut(() =>
-    axios.post(`/api/claims/${id}/correction`, said, { headers: { [KEY_HEADER]: key }, timeout: 30000 })
+    axios.post(`/api/claims/${id}/correction`, toSend(said, document), {
+      headers: { [KEY_HEADER]: key },
+      timeout: 60000
+    })
   )
 
 export type Addition =

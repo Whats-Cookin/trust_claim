@@ -187,7 +187,7 @@ const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsPro
   const session = (provider: 'Google' | 'Bluesky') => signedInVia() === PROVIDER[provider]
   const googleHere = canSignIn('Google') && (session('Google') || !IN_APP_BROWSER.test(navigator.userAgent))
   const ways: { way: Way; icon: string; text: string; left: boolean }[] = [
-    { way: 'hand', icon: 'sign', text: 'Draw your name', left: !piece.drawnName },
+    { way: 'hand', icon: 'sign', text: 'Draw your name', left: !piece.drawnName && !piece.letter },
     { way: 'video', icon: 'video', text: 'Record a video', left: !piece.video },
     { way: 'link', icon: 'link', text: 'LinkedIn or website', left: !piece.link },
     { way: 'email', icon: 'email', text: 'Work email', left: emailCodes && !piece.emails.length }

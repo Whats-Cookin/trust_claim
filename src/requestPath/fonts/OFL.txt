@@ -1,4 +1,5 @@
 Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
+Copyright (c) 2011 Alejandro Paul (sudtipos@sudtipos.com), with Reserved Font Name "Mrs Saint Delafield"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

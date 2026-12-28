@@ -1,18 +1,28 @@
 // For the person who asked: their link to send, and the answers as they come in.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { answersFor, changeAsker } from './api'
+import { answersFor, changeAsker, problemOf, putDocument, removeDocument } from './api'
 import { Icon } from './icons'
 import { alsoAsked, JUST_MADE, keepAsker } from './keys'
+import LetterFile, { problemWithFile } from './LetterFile'
 import NameAndLink from './NameAndLink'
 import { PieceView, short } from './PieceView'
 import { CopyButton, hasShareSheet, onPhone, OwnApps, share } from './sharing'
 import Tools from './Tools'
-import type { Piece, RequestPage, View } from './types'
+import type { Piece, RequestDocument, RequestPage, View } from './types'
 
 const LOOK_AGAIN_MS = 20000
 
-const SendBox = ({ view, name, link }: { view: View; name: string; link: string }) => {
-  const [message, setMessage] = useState(view.words.message)
+interface SendBoxProps {
+  view: View
+  name: string
+  link: string
+  /** A letter to sign goes with it. */
+  withFile: boolean
+}
+
+const SendBox = ({ view, name, link, withFile }: SendBoxProps) => {
+  const [typed, setMessage] = useState<string>()
+  const message = typed ?? ((withFile && view.words.messageWithFile) || view.words.message)
   const whole = `${message.trim()}\n${link}`.trim()
   const shown = link.replace(/^https?:\/\//, '')
   const subject = view.words.subject.replace('{name}', () => name)
@@ -69,6 +79,17 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
   const [others] = useState(() => alsoAsked(view.route, token))
   const sendBox = useRef<HTMLDivElement>(null)
   const { name } = asker
+  // A letter to sign, or a draft of it.
+  const [file, setFile] = useState({ there: page.document, busy: false, problem: undefined as string | undefined })
+  const changeFile = async (work: () => Promise<RequestDocument | null>) => {
+    setFile(have => ({ ...have, busy: true, problem: undefined }))
+    try {
+      setFile({ there: await work(), busy: false, problem: undefined })
+    } catch (err) {
+      const { error } = problemOf(err, 'That didn’t go through. Try again.')
+      setFile(have => ({ ...have, busy: false, problem: error }))
+    }
+  }
 
   const look = useCallback(() => {
     answersFor(token, accessKey)
@@ -123,6 +144,20 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
       </main>
     )
   }
+  const letterFile = (
+    <LetterFile
+      name={file.there?.name}
+      signedAsIs={file.there?.kind === 'pdf'}
+      busy={file.busy}
+      problem={file.problem}
+      onChoose={chosen => {
+        const wrong = problemWithFile(chosen)
+        if (wrong) setFile(have => ({ ...have, problem: wrong }))
+        else changeFile(() => putDocument(token, accessKey, chosen))
+      }}
+      onRemove={() => changeFile(() => removeDocument(token, accessKey).then(() => null))}
+    />
+  )
   return (
     <main className='middle'>
       <h1 className='heading'>
@@ -149,13 +184,15 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         ) : (
           <>
             {count > 0 && <h2 className='heading small'>Send your link to one more person</h2>}
-            <SendBox view={view} name={name} link={link} />
+            {view.letter && file.there && letterFile}
+            <SendBox view={view} name={name} link={link} withFile={file.there?.kind === 'pdf'} />
             {!count && <p className='note'>Their {words.one} shows up on this page.</p>}
           </>
         )}
       </div>
 
       <div className='after quiet'>
+        {view.letter && !file.there && letterFile}
         <a href={`/${view.route}/${token}?as-guest`}>
           <Icon name='eye' />
           See what they see

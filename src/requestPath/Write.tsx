@@ -5,7 +5,18 @@ import AnswerBoxes, { missingFrom } from './AnswerBoxes'
 import { goToProblem, linkHolder, problemsOf, requestAgain, sendAnswer, without } from './api'
 import type { Problems, Said } from './api'
 import { Icon } from './icons'
-import { draftOf, dropDraft, keepDraft, keepSigned, makeKey, signedOn, signerName } from './keys'
+import {
+  draftOf,
+  dropDraft,
+  keepDraft,
+  keepLetterhead,
+  keepSigned,
+  letterhead,
+  makeKey,
+  signedOn,
+  signerName
+} from './keys'
+import { letterStart } from './LetterBoxes'
 import { PersonLink } from './PieceView'
 import type { RequestPage } from './types'
 import YourVideo from './YourVideo'
@@ -17,7 +28,7 @@ const LOOK_ONLY = { inert: '' }
 
 const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const { view, token } = page
-  const [asker, setAsker] = useState({ name: page.name, link: page.link })
+  const [asker, setAsker] = useState({ name: page.name, link: page.link, document: page.document })
   const [again] = useState(() => new URLSearchParams(window.location.search).has('again'))
   // Someone who already answered comes back to what they sent.
   const [sentBefore] = useState(() => (preview || again ? undefined : signedOn(token)))
@@ -25,28 +36,29 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   // Made once for this answer, so sending it again after a lost reply never makes a second one.
   const [key] = useState(() => draft.key ?? makeKey())
   const [holder] = useState(() => linkHolder(key, token))
-  const [said, setSaid] = useState<Said>(() => ({
-    words: draft.words ?? '',
-    name: draft.name ?? (preview ? '' : (checkAuth() && getIdentityHints().name) || (again ? '' : signerName())),
-    stars: draft.stars
-  }))
+  const [start] = useState<Said>(() => {
+    const letter = view.letter ? letterStart(draft, page.document, preview ? undefined : letterhead()) : {}
+    const known = preview ? '' : (checkAuth() && getIdentityHints().name) || (again ? '' : signerName())
+    return { ...draft, words: draft.words ?? '', ...letter, name: draft.name ?? (known || letter.name || '') }
+  })
+  const [said, setSaid] = useState(start)
   const [videoUrl, setVideoUrl] = useState(draft.videoUrl)
   const [recording, setRecording] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [sending, setSending] = useState<'no' | 'after-upload' | 'now'>('no')
   const [problems, setProblems] = useState<Problems>({})
   const form = useRef<HTMLFormElement>(null)
-  const { words, name, stars } = said
+  const { words, name, stars, ink } = said
 
   useEffect(() => {
     if (sentBefore) window.location.replace(`/${view.route}/${sentBefore.id}`)
   }, [sentBefore, view.route])
   // In-app browsers get closed mid-sentence.
   useEffect(() => {
-    if (preview) return
-    if (words || stars || name || videoUrl) keepDraft(token, { words, stars, name, videoUrl, key })
+    if (preview || (said === start && !videoUrl)) return
+    if (words || stars || name || ink || videoUrl) keepDraft(token, { ...said, videoUrl, key })
     else dropDraft(token)
-  }, [preview, token, words, stars, name, videoUrl, key])
+  }, [preview, token, start, said, videoUrl, key])
 
   const stopAt = (found: Problems) => {
     setProblems(found)
@@ -55,13 +67,14 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   }
   const send = async () => {
     if (preview) return
-    const missing = missingFrom(said, !!videoUrl || uploading)
+    const missing = missingFrom(said, !!videoUrl || uploading, asker.document)
     if (Object.keys(missing).length) return stopAt(missing)
     setProblems({})
     if (uploading) return setSending('after-upload')
     setSending('now')
     try {
-      const id = await sendAnswer(token, key, { ...said, videoUrl, about: asker.link })
+      const id = await sendAnswer(token, key, { ...said, videoUrl, about: asker.link, document: asker.document })
+      if (said.letter && (words || said.letter.org)) keepLetterhead(said.letter)
       keepSigned({ id, token, key, name: name.trim() })
       dropDraft(token)
       window.location.replace(`/${view.route}/${id}#${key}`)
@@ -77,7 +90,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
 
   if (sentBefore) return null
   return (
-    <main className='middle'>
+    <main className={view.letter ? 'middle for-letter' : 'middle'}>
       {preview && (
         <p className='preview-bar'>
           This is what they see. <a href={`/${view.route}/${token}`}>Back to your page</a>
@@ -86,7 +99,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
       <h1 className='heading'>{view.words.asked.replace('{name}', () => asker.name)}</h1>
       <form
         ref={form}
-        className='box form'
+        className={view.letter ? 'form' : 'box form'}
         noValidate
         {...(preview && LOOK_ONLY)}
         onSubmit={event => {
@@ -99,6 +112,8 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
           view={view}
           said={said}
           problems={problems}
+          about={asker.name}
+          document={asker.document}
           onChange={part => {
             setSaid(have => ({ ...have, ...part }))
             setProblems(have => Object.keys(part).reduce(without, have))

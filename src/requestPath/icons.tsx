@@ -9,10 +9,14 @@ import { faCopy } from '@fortawesome/free-solid-svg-icons/faCopy'
 import { faDownload } from '@fortawesome/free-solid-svg-icons/faDownload'
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope'
 import { faEye } from '@fortawesome/free-solid-svg-icons/faEye'
+import { faFileLines } from '@fortawesome/free-solid-svg-icons/faFileLines'
+import { faFileSignature } from '@fortawesome/free-solid-svg-icons/faFileSignature'
 import { faGlobe } from '@fortawesome/free-solid-svg-icons/faGlobe'
+import { faImage } from '@fortawesome/free-solid-svg-icons/faImage'
 import { faLink } from '@fortawesome/free-solid-svg-icons/faLink'
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons/faPaperPlane'
 import { faPlus } from '@fortawesome/free-solid-svg-icons/faPlus'
+import { faPrint } from '@fortawesome/free-solid-svg-icons/faPrint'
 import { faSignature } from '@fortawesome/free-solid-svg-icons/faSignature'
 import { faUser } from '@fortawesome/free-solid-svg-icons/faUser'
 import { faVideo } from '@fortawesome/free-solid-svg-icons/faVideo'
@@ -31,12 +35,16 @@ const ICONS: Record<string, IconDefinition> = {
   download: faDownload,
   email: faEnvelope,
   eye: faEye,
+  file: faFileLines,
   globe: faGlobe,
   google: faGoogle,
+  image: faImage,
   keep: faBookmark,
+  letter: faFileSignature,
   link: faLink,
   linkedin: faLinkedin,
   plus: faPlus,
+  print: faPrint,
   send: faPaperPlane,
   sign: faSignature,
   text: faCommentSms,

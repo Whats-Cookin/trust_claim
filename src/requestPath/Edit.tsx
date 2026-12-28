@@ -6,19 +6,36 @@ import { correctAnswer, goToProblem, problemsOf, without } from './api'
 import type { Problems, Said } from './api'
 import { Icon } from './icons'
 import { keepName } from './keys'
+import { letterStart } from './LetterBoxes'
 import { PersonLink } from './PieceView'
-import type { Piece, View } from './types'
+import type { Piece, RequestDocument, View } from './types'
 
 interface EditProps {
   view: View
   piece: Piece
   signerKey: string
+  /** The PDF they were sent to sign. */
+  document: RequestDocument | null
   onSigned: () => Promise<void>
   onClose: () => void
 }
 
-const Edit = ({ view, piece, signerKey, onSigned, onClose }: EditProps) => {
-  const was: Said = { words: piece.words, name: piece.name, stars: piece.stars ?? undefined }
+/** A letter goes back into its boxes. */
+const letterAsSaid = ({ letter }: Piece): Partial<Said> => {
+  if (!letter) return {}
+  const ink = letter.ink ?? ''
+  if (!letter.sheet) return { letter: letterStart({}).letter, ink, signedBefore: letter.signature === 'before' }
+  const { heading: _, ...sheet } = letter.sheet
+  return { letter: sheet, ink, ownWords: true }
+}
+
+const Edit = ({ view, piece, signerKey, document, onSigned, onClose }: EditProps) => {
+  const [was] = useState<Said>(() => ({
+    words: piece.words,
+    name: piece.name,
+    stars: piece.stars ?? undefined,
+    ...letterAsSaid(piece)
+  }))
   const [said, setSaid] = useState(was)
   const [busy, setBusy] = useState(false)
   const [problems, setProblems] = useState<Problems>({})
@@ -30,13 +47,13 @@ const Edit = ({ view, piece, signerKey, onSigned, onClose }: EditProps) => {
     goToProblem(form.current, found)
   }
   const sign = async () => {
-    const missing = missingFrom(said, !!piece.video)
+    const missing = missingFrom(said, !!piece.video, document)
     if (Object.keys(missing).length) return stopAt(missing)
-    if (said.words === was.words && said.name === was.name && said.stars === was.stars) return onClose()
+    if (JSON.stringify(said) === JSON.stringify(was)) return onClose()
     setBusy(true)
     setProblems({})
     try {
-      await correctAnswer(piece.id, signerKey, said)
+      await correctAnswer(piece.id, signerKey, said, document)
       keepName(piece.id, said.name.trim())
       await onSigned()
     } catch (err) {
@@ -49,7 +66,7 @@ const Edit = ({ view, piece, signerKey, onSigned, onClose }: EditProps) => {
       <h1 className='heading'>{view.words.asked.replace('{name}', () => piece.on.name)}</h1>
       <form
         ref={form}
-        className='box form edit'
+        className={view.letter ? 'form edit' : 'box form edit'}
         noValidate
         onSubmit={event => {
           event.preventDefault()
@@ -61,6 +78,8 @@ const Edit = ({ view, piece, signerKey, onSigned, onClose }: EditProps) => {
           view={view}
           said={said}
           problems={problems}
+          about={piece.on.name}
+          document={document}
           onChange={part => {
             setSaid(have => ({ ...have, ...part }))
             setProblems(have => Object.keys(part).reduce(without, have))

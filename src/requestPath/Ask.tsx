@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
-import { createRequest } from './api'
+import { useEffect, useRef, useState } from 'react'
+import { changeAsker, createRequest, putDocument } from './api'
 import { Icon } from './icons'
 import { askedOn, JUST_MADE } from './keys'
+import LetterFile, { isPdfName, problemWithFile } from './LetterFile'
 import NameAndLink from './NameAndLink'
 import { PieceView } from './PieceView'
 import type { Piece, View } from './types'
@@ -18,8 +19,17 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
   }, [asked, view.route])
   if (asked) return null
 
+  // For a letter: the one they already have.
+  const [file, setFile] = useState<File>()
+  const [fileProblem, setFileProblem] = useState<string>()
+  // Made already when only the file was turned away: the next try goes on with it.
+  const made = useRef<{ token: string; key: string }>()
+
   const send = async (name: string, link: string) => {
-    const { token, key } = await createRequest(view.route, name, link)
+    if (made.current) await changeAsker(made.current.token, made.current.key, name, link)
+    else made.current = await createRequest(view.route, name, link)
+    const { token, key } = made.current
+    if (file) await putDocument(token, key, file)
     window.location.replace(`/${view.route}/${token}?${JUST_MADE}#${key}`)
   }
 
@@ -40,10 +50,29 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
             </li>
           ))}
         </ol>
-        <NameAndLink view={view} button='Get my link' onSend={send} />
+        <NameAndLink
+          view={view}
+          button='Get my link'
+          onSend={send}
+          extra={
+            view.letter && (
+              <LetterFile
+                name={file?.name}
+                signedAsIs={!!file && isPdfName(file.name)}
+                problem={fileProblem}
+                onChoose={chosen => {
+                  const wrong = problemWithFile(chosen)
+                  setFileProblem(wrong)
+                  setFile(wrong ? undefined : chosen)
+                }}
+                onRemove={() => setFile(undefined)}
+              />
+            )
+          }
+        />
       </div>
       {example && (
-        <div className='example'>
+        <div className={example.letter ? 'example desk' : 'example'}>
           <PieceView piece={example} example />
         </div>
       )}

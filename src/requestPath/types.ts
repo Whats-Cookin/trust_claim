@@ -3,6 +3,8 @@
 export interface View {
   route: string
   stars: boolean
+  /** Its answers are letters. */
+  letter?: boolean
   about: 'PERSON' | 'ORGANIZATION'
   look: { paper: string; panel: string; mark: string; tile: string }
   words: {
@@ -18,9 +20,11 @@ export interface View {
     write: string
     subject: string
     message: string
+    messageWithFile?: string
     tell: string
     one: string
     many: string
+    yourself: string
   }
 }
 
@@ -31,6 +35,41 @@ export interface Crop {
   originX: number
   originY: number
 }
+
+export interface PagePicture {
+  src: string
+  width: number
+  height: number
+  /** The words on the page. */
+  text: string
+}
+/** The boxes of a letter written here. */
+export interface Sheet {
+  heading: string
+  org: string
+  place: string
+  web: string
+  mail: string
+  greeting: string
+  closing: string
+  title: string
+  logo: string | null
+}
+export interface Letter {
+  pdf: string
+  filename: string
+  /** before: it was on the PDF when it came. */
+  signature: 'drawn' | 'typed' | 'before'
+  ink: string | null
+  /** Null when it came as a PDF; then it has pages. */
+  sheet: Sheet | null
+  pages: PagePicture[]
+}
+/** What the person who asked put with their request: a PDF to sign, or words to start from. */
+export type RequestDocument = { name: string; digest: string } & (
+  | { kind: 'pdf'; src: string; pages: PagePicture[]; signedInside: boolean }
+  | { kind: 'text'; text: string }
+)
 
 export interface Piece {
   id: number
@@ -47,6 +86,7 @@ export interface Piece {
   when: string
   video: { url: string; still: string; seconds: number | null; ratio: number | null; crop?: Crop } | null
   photo: string | null
+  letter: Letter | null
   picture: string
 }
 
@@ -57,6 +97,7 @@ export interface RequestPage {
   name: string
   link: string
   expired: boolean
+  document: RequestDocument | null
 }
 
 export type Page =

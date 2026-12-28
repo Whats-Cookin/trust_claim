@@ -426,7 +426,15 @@ body {
 }
 .rq .give-stars {
   display: flex;
+  align-items: center;
   border: 0;
+}
+.rq .give-stars legend {
+  font-weight: 600;
+  font-size: 15px;
+}
+.rq .give-stars .hint {
+  margin: 0 0 0 8px;
 }
 .rq .give-stars label {
   position: relative;

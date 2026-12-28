@@ -11,6 +11,7 @@ import Finished from './Finished'
 import Write from './Write'
 import './fonts/fonts.css'
 import './style.css'
+import './letter.css'
 
 const Gone = ({ title, view }: { title: string; view: View }) => (
   <main className='middle'>

@@ -1,4 +1,4 @@
-/* Public Sans, Literata and Fraunces, SIL Open Font License (OFL.txt). */
+/* Public Sans, Literata, Fraunces and Mrs Saint Delafield, SIL Open Font License (OFL.txt). */
 @font-face {
   font-family: 'Literata';
   font-style: italic;
@@ -54,4 +54,12 @@
   font-display: swap;
   src: url('./Fraunces-latin.woff2') format('woff2');
   unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* For a typed name as a signature on a letter. */
+@font-face {
+  font-family: 'Mrs Saint Delafield';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./MrsSaintDelafield-latin.woff2') format('woff2');
 }
