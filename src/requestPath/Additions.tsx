@@ -189,8 +189,8 @@ const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsPro
   const ways: { way: Way; icon: string; text: string; left: boolean }[] = [
     { way: 'hand', icon: 'sign', text: 'Draw your name', left: !piece.drawnName && !piece.letter },
     { way: 'video', icon: 'video', text: 'Record a video', left: !piece.video },
-    { way: 'link', icon: 'link', text: 'LinkedIn or website', left: !piece.link },
-    { way: 'email', icon: 'email', text: 'Work email', left: emailCodes && !piece.emails.length }
+    { way: 'email', icon: 'email', text: 'Work email', left: emailCodes && !piece.emails.length },
+    { way: 'link', icon: 'link', text: 'LinkedIn or website', left: !piece.link }
   ]
   const left = ways.filter(way => way.left)
   if (!left.length && !googleHere && !canSignIn('Bluesky')) return null

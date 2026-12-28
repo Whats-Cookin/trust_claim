@@ -667,9 +667,10 @@ body {
 .rq .for-them .icon {
   color: var(--blue);
 }
+/* 187px: Google draws "Sign in with Google" no narrower. */
 .rq .choices {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(187px, 1fr));
   gap: 10px;
   margin-top: 12px;
 }
@@ -688,6 +689,7 @@ body {
   box-shadow: inset 0 0 0 1px #dadce0;
   font-weight: 500;
   font-size: 14.5px;
+  white-space: nowrap;
 }
 .rq .choice .icon {
   color: var(--blue);
@@ -697,6 +699,7 @@ body {
   box-shadow: inset 0 0 0 1px var(--blue);
 }
 .rq .google {
+  min-width: 187px;
   overflow: hidden;
   color-scheme: light;
 }
@@ -881,6 +884,12 @@ body {
   }
   .rq .take > * {
     justify-content: center;
+  }
+}
+/* Two columns on most phones, the wider one Google's. */
+@media (min-width: 384px) and (max-width: 415px) {
+  .rq .choices {
+    grid-template-columns: repeat(2, minmax(min-content, 1fr));
   }
 }
 @media (max-width: 380px) {

@@ -82,10 +82,11 @@
   padding: 0 0.3em 0 0.06em;
   white-space: nowrap;
 }
+/* As large as in the PDF: under half of the line. */
 .rq .drawn {
-  height: 4.6em;
+  height: 4.4em;
   width: auto;
-  max-width: 100%;
+  max-width: 47%;
   object-fit: contain;
   object-position: left;
   margin-bottom: 0.5em;

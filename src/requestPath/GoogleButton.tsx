@@ -3,9 +3,6 @@ import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import { GOOGLE_CLIENT_ID } from '../utils/settings'
 import { signInWithGoogle } from '../utils/signIn'
 
-// Google draws the button that says "Sign in with Google" no narrower than this.
-const NARROWEST = 187
-
 /** Google's own button, as wide as its place among the choices. One tap opens Google. */
 const GoogleButton = ({ onSignedIn, onProblem }: { onSignedIn: () => void; onProblem: () => void }) => {
   const [ready, setReady] = useState(false)
@@ -25,10 +22,7 @@ const GoogleButton = ({ onSignedIn, onProblem }: { onSignedIn: () => void; onPro
             locale='en'
             shape='rectangular'
             logo_alignment='center'
-            width={String(Math.max(width, NARROWEST))}
-            containerProps={{
-              style: { transform: `scale(${Math.min(1, width / NARROWEST)})`, transformOrigin: '0 50%' }
-            }}
+            width={String(width)}
             onSuccess={({ credential }) =>
               credential ? signInWithGoogle(credential).then(onSignedIn, onProblem) : onProblem()
             }
