@@ -26,12 +26,12 @@ const PageTitle = () => {
   const first = useRef(true)
 
   useEffect(() => {
-    const fromServer = first.current && document.title !== 'Linked Trust'
+    const fromServer = first.current && document.title !== 'LinkedTrust'
     first.current = false
     if (fromServer) return
     const claim = CLAIM.exec(pathname)
     if (!claim) {
-      document.title = PAGES[pathname] ? `${PAGES[pathname]} | LinkedTrust` : 'Linked Trust'
+      document.title = PAGES[pathname] ? `${PAGES[pathname]} | LinkedTrust` : 'LinkedTrust'
       return
     }
     let here = true
