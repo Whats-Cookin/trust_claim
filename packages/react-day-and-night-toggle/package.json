@@ -1,0 +1,22 @@
+{
+  "name": "react-day-and-night-toggle",
+  "version": "1.0.18",
+  "description": "\ud83c\udf1eDay & Night\ud83c\udf1b (light/dark) theme switch with pretty cool animation for React.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carrymisss/react-day-and-night-toggle.git"
+  },
+  "peerDependencies": {
+    "react": ">=17",
+    "react-dom": ">=17",
+    "styled-components": ">=5",
+    "prop-types": ">=15"
+  },
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "files": [
+    "lib"
+  ],
+  "private": true
+}

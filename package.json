@@ -31,7 +31,7 @@
     "lucide-react": "^0.417.0",
     "moment": "^2.29.4",
     "react": "^18.0.0",
-    "react-day-and-night-toggle": "^1.0.18",
+    "react-day-and-night-toggle": "file:packages/react-day-and-night-toggle",
     "react-dom": "^18.0.0",
     "react-hook-form": "^7.43.9",
     "react-router-dom": "^6.3.0",

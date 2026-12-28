@@ -1,0 +1,9 @@
+export declare const growbrighter: import("styled-components").Keyframes;
+export declare const startravel1: import("styled-components").Keyframes;
+export declare const startravel2: import("styled-components").Keyframes;
+export declare const startravel3: import("styled-components").Keyframes;
+export declare const shootingstartravel: import("styled-components").Keyframes;
+export declare const growtrail: import("styled-components").Keyframes;
+export declare const cloudtravel1: import("styled-components").Keyframes;
+export declare const cloudtravel2: import("styled-components").Keyframes;
+export declare const cloudtravel3: import("styled-components").Keyframes;
