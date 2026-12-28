@@ -190,7 +190,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
           ) : sending === 'now' ? (
             'One moment'
           ) : (
-            'Signing as soon as your video is up'
+            'Waiting for your video'
           )}
         </button>
       </form>

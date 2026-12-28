@@ -533,14 +533,16 @@ body {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-/* As wide as its longest line: beside the QR code when that fits, else under it, never squeezed. */
 .rq .who {
-  display: flow-root;
-  width: max-content;
-  max-width: 100%;
   font-size: 15px;
   color: var(--gray);
   overflow-wrap: anywhere;
+}
+/* After the words, as wide as its longest line: beside the QR code when that fits, else under it. */
+.rq .quote ~ .who {
+  display: flow-root;
+  width: max-content;
+  max-width: 100%;
 }
 .rq .who b {
   color: var(--ink);
