@@ -57,7 +57,7 @@ const Edit = ({ view, piece, signerKey, document, onSigned, onClose }: EditProps
       keepName(piece.id, said.name.trim())
       await onSigned()
     } catch (err) {
-      stopAt(problemsOf(err, 'That didn’t go through. Your words are still here, try again.'))
+      stopAt(problemsOf(err, 'That didn’t go through. Try again.'))
     }
   }
 

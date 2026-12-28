@@ -99,8 +99,9 @@ export const keepSigned = (signed: Signed) =>
 /** The letterhead last used on this device, for whoever writes more than one letter. */
 export const letterhead = (): Partial<Letterhead> => read<Partial<Letterhead>>(LETTERHEAD, {})
 export const keepLetterhead = (letter: Letterhead) => write(LETTERHEAD, letter)
-/** The name last signed with on this device. */
-export const signerName = (): string => read<Signed[]>(SIGNED, []).find(s => s.name)?.name ?? ''
+/** The name last signed with on this device, or the one they asked with for themselves. */
+export const signerName = ({ route, about }: { route: string; about: string }): string =>
+  read<Signed[]>(SIGNED, []).find(s => s.name)?.name ?? (about === 'PERSON' ? askedOn(route)?.name : undefined) ?? ''
 /** Their name, corrected. */
 export const keepName = (id: number, name: string) =>
   write(

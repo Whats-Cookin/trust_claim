@@ -532,6 +532,10 @@ body {
   text-align: left;
   display: flow-root;
 }
+/* Its shadow ends before the buttons under it. */
+.rq .middle .card {
+  box-shadow: 0 1px 8px #0f111733;
+}
 .rq .middle .pic + .card {
   margin: -54px 26px 0;
 }

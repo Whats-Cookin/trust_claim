@@ -38,7 +38,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const [holder] = useState(() => linkHolder(key, token))
   const [start] = useState<Said>(() => {
     const letter = view.letter ? letterStart(draft, page.document, preview ? undefined : letterhead()) : {}
-    const known = preview ? '' : (checkAuth() && getIdentityHints().name) || (again ? '' : signerName())
+    const known = preview ? '' : (checkAuth() && getIdentityHints().name) || (again ? '' : signerName(view))
     return { ...draft, words: draft.words ?? '', ...letter, name: draft.name ?? (known || letter.name || '') }
   })
   const [said, setSaid] = useState(start)
@@ -80,7 +80,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
       window.location.replace(`/${view.route}/${id}#${key}`)
     } catch (err: any) {
       if (err?.response?.data?.changed) await requestAgain(view.route, token).then(setAsker, () => undefined)
-      stopAt(problemsOf(err, 'That didn’t go through. Your words are still here, try again.'))
+      stopAt(problemsOf(err, 'That didn’t go through. Try again.'))
     }
   }
   // They pressed Sign while the video was still going up.

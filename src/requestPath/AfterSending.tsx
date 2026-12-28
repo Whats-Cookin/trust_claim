@@ -1,5 +1,5 @@
-// For the signer. It is saved and signed, and nobody has told the person who asked: sending it on
-// comes first. What they add later shows at the same address, so nothing is lost by sending now.
+// For the signer. It is signed and already on the page of the person who asked, whom nobody has told:
+// that comes first. What they add later shows at the same address, so nothing is lost by telling now.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Additions from './Additions'
@@ -31,7 +31,7 @@ const YourOwn = ({ piece, onEdit, onDelete }: { piece: Piece; onEdit?: () => voi
   }
   return (
     <p className='your-own'>
-      <span>Gone for you and for {piece.on.name}.</span>
+      <span>Delete it for you and {piece.on.name}?</span>
       <button type='button' className='as-link' onClick={() => onDelete().catch(() => setFailed(true))}>
         Yes, delete it
       </button>
@@ -73,6 +73,7 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
   const [sent, setSent] = useState(() => sentOn(piece.id))
   const pieceBox = useRef<HTMLDivElement>(null)
   const message = `${view.words.tell}\n${piece.address}`
+  const tell = `Tell ${piece.on.name}`
 
   const onSent = () => {
     keepSent(piece.id)
@@ -103,7 +104,8 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
   }
   return (
     <>
-      <h1 className='heading'>{sent ? `Thank you, ${piece.name}` : `Signed. Now send it to ${piece.on.name}`}</h1>
+      {/* On a phone the one button says who to tell. */}
+      <h1 className='heading'>{sent ? `Thank you, ${piece.name}` : hasShareSheet() ? 'Signed' : `Signed. ${tell}`}</h1>
       <div className='send-on'>
         {hasShareSheet() ? (
           <button
@@ -112,12 +114,12 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
             onClick={() => share({ text: message }).then(handedOver => handedOver && onSent())}
           >
             <Icon name='send' />
-            {sent ? 'Send again' : 'Send'}
+            {sent ? 'Send again' : tell}
           </button>
         ) : (
           <div className='ways'>
             <OwnApps message={message} subject={view.words.tell} onUsed={onSent} />
-            {/* Copied is not sent yet, so this visit still says to send it. */}
+            {/* Copied is not sent yet, so this visit still says who to tell. */}
             <CopyButton text={piece.address} icon='link' onCopied={() => keepSent(piece.id)}>
               Copy link
             </CopyButton>
