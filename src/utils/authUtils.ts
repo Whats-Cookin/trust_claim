@@ -141,6 +141,17 @@ const isJwtExpired = (token: string): boolean => {
   }
 }
 
+/** How the person signed in, as their session says ('google-oauth', 'bluesky-oauth'), or null when signed out. */
+export const signedInVia = (): string | null => {
+  if (!checkAuth()) return null
+  try {
+    const part = (kept('refreshToken') ?? '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return JSON.parse(atob(part)).via ?? null
+  } catch {
+    return null
+  }
+}
+
 export const checkAuth = () => {
   const accessToken = kept('accessToken')
   const refreshToken = kept('refreshToken')

@@ -3,6 +3,13 @@ import { checkAuth } from '../utils/authUtils'
 import type { Piece } from './types'
 
 const KEY_HEADER = 'x-lt-request-key'
+const TOKEN_HEADER = 'x-lt-request-token'
+
+/** Says who is calling, by person and by link: a room full of people shares one address. */
+export const linkHolder = (key: string, token?: string): Record<string, string> => ({
+  [KEY_HEADER]: key,
+  ...(token && { [TOKEN_HEADER]: token })
+})
 
 /** What went wrong, for the person: the server's own words, and which box they are about. */
 export interface Problem {
@@ -11,7 +18,8 @@ export interface Problem {
 }
 export const problemOf = (err: any, otherwise: string): Problem => {
   const data = err?.response?.data
-  if (err?.response?.status === 429) return { error: 'Too many tries from here. Wait a few minutes and try again.' }
+  if (err?.response?.status === 429 && !data?.field)
+    return { error: 'Too many tries from here. Wait a few minutes and try again.' }
   return data?.error && err.response.status < 500 ? { error: data.error, field: data.field } : { error: otherwise }
 }
 
@@ -51,11 +59,18 @@ export const sendAnswer = async (
       ).data.claim.id
   )
 
-export const addTo = async (
-  id: number,
-  key: string,
-  addition: { videoUrl: string } | { link: string } | { signIn: true }
-) => {
+export type Addition =
+  | { videoUrl: string }
+  | { drawnName: string }
+  | { link: string }
+  | { signIn: true }
+  | { email: string; code: string }
+
+export const askForCode = async (id: number, key: string, email: string) => {
+  await axios.post(`/api/claims/${id}/email-code`, { email }, { headers: { [KEY_HEADER]: key }, timeout: 30000 })
+}
+
+export const addTo = async (id: number, key: string, addition: Addition) => {
   await axios.post(`/api/claims/${id}/additions`, addition, { headers: { [KEY_HEADER]: key }, timeout: 30000 })
 }
 

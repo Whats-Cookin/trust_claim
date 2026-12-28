@@ -37,7 +37,9 @@ export interface Piece {
   stars: number | null
   name: string
   link: string | null
-  signIn: { with: string; link: string | null } | null
+  signIns: { with: string; link: string | null }[]
+  emails: { domain: string; shared: boolean; when: string }[]
+  drawnName: string | null
   on: { name: string; link: string }
   when: string
   video: { url: string; still: string; seconds: number | null; ratio: number | null; crop?: Crop } | null
@@ -57,7 +59,7 @@ export interface RequestPage {
 export type Page =
   | { page: 'ask'; view: View; example: Piece | null }
   | RequestPage
-  | { page: 'piece'; view: View; piece: Piece }
+  | { page: 'piece'; view: View; piece: Piece; emailCodes: boolean }
   | { page: 'gone'; view: View }
 
 declare global {

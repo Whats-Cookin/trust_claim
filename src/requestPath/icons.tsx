@@ -15,11 +15,14 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons/faPlus'
 import { faSignature } from '@fortawesome/free-solid-svg-icons/faSignature'
 import { faUser } from '@fortawesome/free-solid-svg-icons/faUser'
 import { faVideo } from '@fortawesome/free-solid-svg-icons/faVideo'
+import { faBluesky } from '@fortawesome/free-brands-svg-icons/faBluesky'
+import { faGoogle } from '@fortawesome/free-brands-svg-icons/faGoogle'
 import { faLinkedin } from '@fortawesome/free-brands-svg-icons/faLinkedin'
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons/faWhatsapp'
 
 const ICONS: Record<string, IconDefinition> = {
   award: faAward,
+  bluesky: faBluesky,
   check: faCheck,
   code: faCode,
   copy: faCopy,
@@ -27,6 +30,7 @@ const ICONS: Record<string, IconDefinition> = {
   email: faEnvelope,
   eye: faEye,
   globe: faGlobe,
+  google: faGoogle,
   keep: faBookmark,
   link: faLink,
   linkedin: faLinkedin,

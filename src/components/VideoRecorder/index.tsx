@@ -22,6 +22,8 @@ interface VideoRecorderProps {
   openCameraOnMount?: boolean
   /** Also take a video from the phone or computer. In browsers that block the camera, the phone's own camera opens this way. */
   fromFile?: boolean
+  /** Sent with the upload: who is uploading, for the pages where nobody has an account. */
+  uploadHeaders?: Record<string, string>
 }
 
 /**
@@ -38,7 +40,8 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
   hideHeading = false,
   noPaper = false,
   openCameraOnMount = false,
-  fromFile = false
+  fromFile = false,
+  uploadHeaders
 }) => {
   const theme = useTheme()
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -217,6 +220,7 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
       const response = await axiosInstance.post('/api/video/upload', formData, {
         // 2 min for a recording (default 10s is too short); a file from the phone can be much larger
         timeout: fromFile ? 600000 : 120000,
+        headers: uploadHeaders,
         onUploadProgress: progressEvent => {
           if (progressEvent.total) {
             const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100)
@@ -234,7 +238,7 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
       setError('That video didn’t upload. Try again, or send your words without it.')
       setStatus('upload-failed')
     }
-  }, [recordedBlob, onVideoUploaded, fromFile])
+  }, [recordedBlob, onVideoUploaded, fromFile, uploadHeaders])
 
   // A video they already have, or took with the phone's own camera, goes the same way as a recording.
   const takeFile = useCallback((file: File | undefined) => {

@@ -25,7 +25,7 @@ const Gone = ({ title, route }: { title: string; route: string }) => (
 const Screen = ({ page }: { page: Page }) => {
   const { view } = page
   if (page.page === 'ask') return <Ask view={view} example={page.example} />
-  if (page.page === 'piece') return <Finished view={view} piece={page.piece} />
+  if (page.page === 'piece') return <Finished view={view} piece={page.piece} emailCodes={page.emailCodes} />
   if (page.page === 'gone') return <Gone title='This link isn’t working' route={view.route} />
 
   const key = askerKey(page)

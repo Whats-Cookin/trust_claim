@@ -1,7 +1,7 @@
 // For the person who was asked: words or a video, their name, send.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { checkAuth, getIdentityHints } from '../utils/authUtils'
-import { Problem, problemOf, sendAnswer } from './api'
+import { linkHolder, Problem, problemOf, sendAnswer } from './api'
 import { Icon } from './icons'
 import { draftOf, dropDraft, keepDraft, keepSigned, makeKey, signedOn } from './keys'
 import { PersonLink } from './PieceView'
@@ -32,6 +32,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const [draft] = useState(() => (preview ? {} : draftOf(token)))
   // Made once for this answer, so sending it again after a lost reply never makes a second one.
   const [key] = useState(() => draft.key ?? makeKey())
+  const [holder] = useState(() => linkHolder(key, token))
   const [words, setWords] = useState(draft.words ?? '')
   const [name, setName] = useState(draft.name ?? (preview || !checkAuth() ? '' : getIdentityHints().name))
   const [stars, setStars] = useState(draft.stars)
@@ -103,6 +104,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
         {recording ? (
           <Suspense fallback={<div className='pic waiting' />}>
             <VideoBox
+              uploadHeaders={holder}
               onUploaded={setVideoUrl}
               onRemoved={() => setVideoUrl(undefined)}
               onUploading={setUploading}

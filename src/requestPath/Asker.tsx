@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { answersFor } from './api'
 import { Icon } from './icons'
 import { alsoAsked } from './keys'
-import { PieceView } from './PieceView'
+import { PieceView, short } from './PieceView'
 import { CopyButton, hasShareSheet, onPhone, OwnApps, share } from './sharing'
 import Tools from './Tools'
 import type { Piece, RequestPage, View } from './types'
@@ -136,7 +136,7 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         {others.map(other => (
           <a key={other.token} href={`/${view.route}/${other.token}`}>
             <Icon name='link' />
-            Your page for {other.name}, {other.link.replace(/^https?:\/\/(www\.)?/, '')}
+            Your page for {other.name}, {short(other.link)}
           </a>
         ))}
       </div>

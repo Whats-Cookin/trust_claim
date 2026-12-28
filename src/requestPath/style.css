@@ -571,13 +571,107 @@ body {
 }
 .rq .more {
   margin-top: 22px;
-  justify-items: start;
+  padding: 18px 20px 20px;
 }
-.rq .more > * {
+.rq .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+/* As tall as Google's own button, which stands beside them. */
+.rq .choice,
+.rq .google {
+  height: 40px;
+}
+.rq .choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  font-weight: 600;
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+.rq .choice .icon {
+  color: var(--blue);
+  font-size: 16px;
+}
+.rq .choice:hover {
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+.rq .choice[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px var(--blue);
+  background: #f2f9fc;
+}
+.rq .google {
+  overflow: hidden;
+  color-scheme: light;
+}
+.rq [hidden] {
+  display: none;
+}
+.rq .panel {
+  margin-top: 16px;
+}
+.rq .panel .before {
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.rq .panel .before .as-link {
+  padding: 0;
+}
+.rq .added:empty {
+  display: none;
+}
+.rq .added {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1b7a3d;
+}
+.rq .pad {
+  display: block;
   width: 100%;
+  aspect-ratio: 3/1;
+  border: 1.5px solid #8f918c;
+  border-radius: 4px;
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.rq .more > .as-link {
+.rq .pad line {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.rq .pad path {
+  fill: none;
+  stroke: #1b2a57;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rq .draw-end {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 12px;
+}
+.rq .card .ink {
+  max-height: 58px;
+  max-width: min(60%, 260px);
   width: auto;
+  margin: 0 0 4px;
 }
 .rq .one-line {
   display: flex;
@@ -721,6 +815,14 @@ body {
   }
 }
 @media (max-width: 380px) {
+  .rq .more {
+    padding: 16px 14px;
+  }
+  .rq .choice {
+    padding: 0 4px;
+    gap: 7px;
+    font-size: 14px;
+  }
   .rq .card-qr img {
     width: 116px;
     height: 116px;

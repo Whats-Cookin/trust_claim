@@ -17,7 +17,8 @@ import { GoogleLogin } from '@react-oauth/google'
 import { useForm } from 'react-hook-form'
 import axios from '../../axiosInstance'
 import { connectWallet, createDidFromAddress, walletSignIn } from '../../utils/web3Auth'
-import { handleAuthSuccess, keepReturnPath, setIdentityHints } from '../../utils/authUtils'
+import { handleAuthSuccess } from '../../utils/authUtils'
+import { goToBluesky, signInWithGoogle } from '../../utils/signIn'
 import metaicon from '../../containers/Login/metamask-icon.svg'
 
 interface QuickAuthProps {
@@ -32,10 +33,6 @@ interface QuickAuthProps {
    * When `mode` is `inline`, hide the MetaMask button (default true — matches platform feedback Figma).
    */
   inlineHideMetaMask?: boolean
-  /** When `mode` is `inline`, show Google and Bluesky only, each by name. */
-  inlineProvidersOnly?: boolean
-  /** Path to come back to after Bluesky, which leaves this page to sign in. */
-  returnTo?: string
   /** When `mode` is `dialog`, optionally hide MetaMask (e.g. platform feedback: Google + email only). */
   dialogHideMetaMask?: boolean
 }
@@ -48,8 +45,6 @@ const QuickAuth = ({
   dialogTitle,
   dialogDescription,
   inlineHideMetaMask = true,
-  inlineProvidersOnly = false,
-  returnTo,
   dialogHideMetaMask = false
 }: QuickAuthProps) => {
   const theme = useTheme()
@@ -70,18 +65,7 @@ const QuickAuth = ({
     try {
       setLoading(true)
       setError(null)
-      const {
-        data: { accessToken, refreshToken }
-      } = await axios.post('/auth/google', {
-        googleAuthCode: credentialResponse.credential
-      })
-      try {
-        const claims = JSON.parse(atob(credentialResponse.credential.split('.')[1]))
-        setIdentityHints({ name: claims.name })
-      } catch {
-        /* no name in the token, leave it blank */
-      }
-      handleAuthSuccess({ accessToken, refreshToken })
+      await signInWithGoogle(credentialResponse.credential)
       onAuthenticated()
     } catch (err) {
       console.error('Google auth error:', err)
@@ -165,12 +149,7 @@ const QuickAuth = ({
     try {
       setLoading(true)
       setError(null)
-      setIdentityHints({ name: handle, link: `https://bsky.app/profile/${handle}` })
-      const res = await axios.post('/auth/atproto/authorize', { handle })
-      if (res.data?.url) {
-        if (returnTo) keepReturnPath(returnTo)
-        window.location.href = res.data.url
-      } else setError('Bluesky sign-in is unavailable right now.')
+      await goToBluesky(handle)
     } catch (err: any) {
       setError(err?.response?.data?.error || 'Bluesky sign-in failed.')
     } finally {
@@ -230,11 +209,10 @@ const QuickAuth = ({
             fontSize: '20px',
             lineHeight: 1,
             borderColor: '#CAD5E2',
-            borderRadius: '10px',
-            ...(inlineProvidersOnly && { flex: 1, textTransform: 'none', fontSize: 15, color: '#314158', gap: 1 })
+            borderRadius: '10px'
           }}
         >
-          🦋{inlineProvidersOnly && ' Bluesky'}
+          🦋
         </Button>
       </Box>
 
@@ -279,7 +257,7 @@ const QuickAuth = ({
         </Button>
       )}
 
-      {mode === 'inline' && inlineProvidersOnly ? null : mode === 'inline' ? (
+      {mode === 'inline' ? (
         <Button
           type='button'
           onClick={() => setShowEmail(!showEmail)}

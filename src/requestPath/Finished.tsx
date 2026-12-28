@@ -1,6 +1,6 @@
 // The finished piece, at its own address. Its signer can add to it here; anyone can take it with them.
-import { useCallback, useState } from 'react'
-import AddMore from './AddMore'
+import { Fragment, useCallback, useState } from 'react'
+import AddWays from './AddWays'
 import { pieceAgain, takeDown } from './api'
 import { Icon } from './icons'
 import { askedOn, forgetSigned, signerKey } from './keys'
@@ -51,7 +51,21 @@ const HowSigned = ({ piece, onTakeDown }: { piece: Piece; onTakeDown?: () => Pro
           </>
         )}
         <dt>Sign-in</dt>
-        <dd>{piece.signIn ? piece.signIn.with : 'None'}</dd>
+        <dd>{piece.signIns.map(s => s.with).join(' and ') || 'None'}</dd>
+        {piece.emails.map(({ domain, shared, when }) => (
+          <Fragment key={domain}>
+            <dt>Email</dt>
+            <dd>
+              A code sent to an address at {domain} came back, {when}.{shared && ' Anyone can have an address there.'}
+            </dd>
+          </Fragment>
+        ))}
+        {piece.drawnName && (
+          <>
+            <dt>Drawn name</dt>
+            <dd>Drawn by the signer on this page</dd>
+          </>
+        )}
         <dt>Signature</dt>
         <dd>LinkedTrust signed the words and the name as they were sent, {piece.when}</dd>
         <dt>Record</dt>
@@ -84,7 +98,7 @@ const HowSigned = ({ piece, onTakeDown }: { piece: Piece; onTakeDown?: () => Pro
   )
 }
 
-const Finished = ({ view, piece: loaded }: { view: View; piece: Piece }) => {
+const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piece; emailCodes: boolean }) => {
   const [piece, setPiece] = useState(loaded)
   const [key] = useState(() => signerKey(loaded.id))
   const [asked] = useState(() => askedOn(view.route))
@@ -113,8 +127,11 @@ const Finished = ({ view, piece: loaded }: { view: View; piece: Piece }) => {
         <PieceView piece={piece} />
       </div>
       {key && <LetThemKnow view={view} piece={piece} />}
-      {key && <AddMore view={view} piece={piece} signerKey={key} onAdded={refresh} />}
-      <Tools piece={piece} />
+      {key ? (
+        <AddWays view={view} piece={piece} emailCodes={emailCodes} signerKey={key} onAdded={refresh} />
+      ) : (
+        <Tools piece={piece} />
+      )}
       <HowSigned
         piece={piece}
         onTakeDown={
@@ -127,8 +144,8 @@ const Finished = ({ view, piece: loaded }: { view: View; piece: Piece }) => {
             : undefined
         }
       />
-      <div className='after'>
-        <a className='button plain' href={`/${view.route}`}>
+      <div className={key ? 'after quiet' : 'after'}>
+        <a className={key ? '' : 'button plain'} href={`/${view.route}`}>
           <Icon name='plus' />
           {theirs ? 'Ask one more person' : `${view.words.title} ${view.words.titleWord} yourself`}
         </a>

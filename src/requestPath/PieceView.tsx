@@ -1,8 +1,16 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Piece } from './types'
 
-const short = (uri: string) => uri.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+export const short = (uri: string) => {
+  let text = uri
+  try {
+    text = decodeURI(uri)
+  } catch {
+    /* shown as it is */
+  }
+  return text.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+}
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
 export const PersonLink = ({ href }: { href: string }) => (
@@ -79,6 +87,9 @@ export const PieceView = ({ piece, example = false }: { piece: Piece; example?: 
         </span>
       ) : null}
       {piece.words && <p className='quote'>“{piece.words}”</p>}
+      {!example && piece.drawnName && (
+        <img className='ink' src={piece.drawnName} alt={`${piece.name}, drawn by hand`} />
+      )}
       <div className='who'>
         <b>{piece.name}</b> on {piece.on.name}
         {!example && piece.link && (
@@ -88,17 +99,27 @@ export const PieceView = ({ piece, example = false }: { piece: Piece; example?: 
             </a>
           </span>
         )}
-        {!example && piece.signIn && (
+        {!example && piece.signIns.length > 0 && (
           <span>
-            {piece.signIn.link ? (
-              <a href={piece.signIn.link} target='_blank' rel='noopener noreferrer nofollow'>
-                Signed in with {piece.signIn.with}
-              </a>
-            ) : (
-              `Signed in with ${piece.signIn.with}`
-            )}
+            Signed in with{' '}
+            {piece.signIns.map(({ with: provider, link }, i) => (
+              <Fragment key={provider}>
+                {i > 0 && ' and '}
+                {link ? (
+                  <a href={link} target='_blank' rel='noopener noreferrer nofollow'>
+                    {provider}
+                  </a>
+                ) : (
+                  provider
+                )}
+              </Fragment>
+            ))}
           </span>
         )}
+        {!example &&
+          piece.emails.map(({ domain, shared }) => (
+            <span key={domain}>{shared ? `${domain} email` : `Email at ${domain}`}</span>
+          ))}
         <span>{piece.when}</span>
       </div>
     </div>
