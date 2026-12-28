@@ -39,7 +39,7 @@ export const answersFor = async (token: string, key: string): Promise<Piece[]> =
 export const sendAnswer = async (
   token: string,
   key: string,
-  answer: { words: string; name: string; videoUrl?: string }
+  answer: { words: string; name: string; videoUrl?: string; stars?: number }
 ): Promise<number> =>
   signedInOrOut(
     async () =>

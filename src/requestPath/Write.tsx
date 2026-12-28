@@ -9,6 +9,20 @@ import type { RequestPage } from './types'
 
 const VideoBox = lazy(() => import('./VideoBox'))
 
+/** For the views that take a rating. */
+const Stars = ({ value, onChange }: { value?: number; onChange: (stars: number) => void }) => (
+  <fieldset className='give-stars'>
+    <legend className='unseen'>Stars</legend>
+    {[1, 2, 3, 4, 5].map(n => (
+      <label key={n} className={value && n <= value ? 'on' : ''}>
+        <input className='unseen' type='radio' name='stars' checked={value === n} onChange={() => onChange(n)} />
+        <span aria-hidden='true'>★</span>
+        <span className='unseen'>{n === 1 ? '1 star' : `${n} stars`}</span>
+      </label>
+    ))}
+  </fieldset>
+)
+
 const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const { view, token, link } = page
   // Someone who already answered comes back to what they sent.
@@ -20,6 +34,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const [key] = useState(() => draft.key ?? makeKey())
   const [words, setWords] = useState(draft.words ?? '')
   const [name, setName] = useState(draft.name ?? (preview || !checkAuth() ? '' : getIdentityHints().name))
+  const [stars, setStars] = useState(draft.stars)
   const [videoUrl, setVideoUrl] = useState(draft.videoUrl)
   const [recording, setRecording] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -34,8 +49,8 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   }, [sentBefore, view.route])
   // In-app browsers get closed mid-sentence.
   useEffect(() => {
-    if (!preview && (words || name || videoUrl)) keepDraft(token, { words, name, videoUrl, key })
-  }, [preview, token, words, name, videoUrl, key])
+    if (!preview && (words || name || videoUrl)) keepDraft(token, { words, stars, name, videoUrl, key })
+  }, [preview, token, words, stars, name, videoUrl, key])
 
   const send = async () => {
     if (preview) return
@@ -52,7 +67,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
     if (uploading) return setSending('after-upload')
     setSending('now')
     try {
-      const id = await sendAnswer(token, key, { words, name, videoUrl })
+      const id = await sendAnswer(token, key, { words, name, videoUrl, stars })
       keepSigned({ id, token, key })
       dropDraft(token)
       window.location.replace(`/${view.route}/${id}#${key}`)
@@ -84,6 +99,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
         }}
       >
         <PersonLink href={link} />
+        {view.stars && <Stars value={stars} onChange={setStars} />}
         {recording ? (
           <Suspense fallback={<div className='pic waiting' />}>
             <VideoBox

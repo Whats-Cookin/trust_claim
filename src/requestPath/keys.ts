@@ -16,6 +16,7 @@ export interface Signed {
 }
 export interface Draft {
   words?: string
+  stars?: number
   name?: string
   videoUrl?: string
   key?: string

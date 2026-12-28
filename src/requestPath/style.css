@@ -332,12 +332,12 @@ body {
   margin-top: -6px;
 }
 .rq .ways {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 .rq .ways .button {
-  width: 100%;
+  flex: 1 1 128px;
 }
 .rq .ways .icon,
 .rq .take .icon {
@@ -383,6 +383,31 @@ body {
 .rq .note .as-link {
   font-size: 14.5px;
   padding: 0;
+}
+.rq .unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rq .give-stars {
+  display: flex;
+  border: 0;
+}
+.rq .give-stars label {
+  position: relative;
+  cursor: pointer;
+  color: #8f918c;
+  font: 400 34px/1.2 var(--ui);
+  padding-right: 6px;
+}
+.rq .give-stars .on {
+  color: #ffc107;
+}
+.rq .give-stars label:focus-within {
+  outline: 3px solid #00b2e5;
+  border-radius: 4px;
 }
 .rq .preview-bar {
   background: #e3f2f7;
