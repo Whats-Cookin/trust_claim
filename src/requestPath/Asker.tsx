@@ -186,7 +186,11 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
             {count > 0 && <h2 className='heading small'>Send your link to one more person</h2>}
             {view.letter && file.there && letterFile}
             <SendBox view={view} name={name} link={link} withFile={file.there?.kind === 'pdf'} />
-            {!count && <p className='note'>Their {words.one} shows up on this page.</p>}
+            {!count && (
+              <p className='note'>
+                Their {words.one} shows up on this page{view.letter ? ', and is public.' : '.'}
+              </p>
+            )}
           </>
         )}
       </div>

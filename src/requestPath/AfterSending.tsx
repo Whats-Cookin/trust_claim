@@ -26,6 +26,11 @@ const YourOwn = ({ piece, onEdit, onDelete }: { piece: Piece; onEdit?: () => voi
         <button type='button' className='as-link' onClick={() => setSure(true)}>
           Delete
         </button>
+        {piece.letter && (
+          <a className='as-link' href={piece.letter.pdf} target='_blank' rel='noopener noreferrer'>
+            PDF
+          </a>
+        )}
       </p>
     )
   }

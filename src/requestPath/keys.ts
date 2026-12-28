@@ -2,7 +2,7 @@
 // answers, and the signer's, which lets them add to what they signed. A key also travels in the
 // #fragment of its own page's address, which browsers never send to a server.
 
-import type { Letterhead, Said } from './api'
+import type { Said } from './api'
 
 export interface Asked {
   view: string
@@ -96,9 +96,9 @@ export const signerKey = (id: number): string | undefined => {
 }
 export const keepSigned = (signed: Signed) =>
   write(SIGNED, [signed, ...read<Signed[]>(SIGNED, []).filter(s => s.id !== signed.id)])
-/** The letterhead last used on this device, for whoever writes more than one letter. */
-export const letterhead = (): Partial<Letterhead> => read<Partial<Letterhead>>(LETTERHEAD, {})
-export const keepLetterhead = (letter: Letterhead) => write(LETTERHEAD, letter)
+/** The letterhead and the drawn name last used on this device, for whoever signs more than one letter. */
+export const letterhead = (): Partial<Said> => read<Partial<Said>>(LETTERHEAD, {})
+export const keepLetterhead = ({ letter, ink }: Said) => write(LETTERHEAD, { letter, ink })
 /** The name last signed with on this device, or the one they asked with for themselves. */
 export const signerName = ({ route, about }: { route: string; about: string }): string =>
   read<Signed[]>(SIGNED, []).find(s => s.name)?.name ?? (about === 'PERSON' ? askedOn(route)?.name : undefined) ?? ''

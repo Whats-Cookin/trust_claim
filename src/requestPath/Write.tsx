@@ -37,7 +37,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const [key] = useState(() => draft.key ?? makeKey())
   const [holder] = useState(() => linkHolder(key, token))
   const [start] = useState<Said>(() => {
-    const letter = view.letter ? letterStart(draft, page.document, preview ? undefined : letterhead()) : {}
+    const letter = view.letter ? letterStart(draft, page.document, preview ? {} : letterhead()) : {}
     const known = preview ? '' : (checkAuth() && getIdentityHints().name) || (again ? '' : signerName(view))
     return { ...draft, words: draft.words ?? '', ...letter, name: draft.name ?? (known || letter.name || '') }
   })
@@ -74,7 +74,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
     setSending('now')
     try {
       const id = await sendAnswer(token, key, { ...said, videoUrl, about: asker.link, document: asker.document })
-      if (said.letter && (words || said.letter.org)) keepLetterhead(said.letter)
+      if (said.letter) keepLetterhead(said)
       keepSigned({ id, token, key, name: name.trim() })
       dropDraft(token)
       window.location.replace(`/${view.route}/${id}#${key}`)
@@ -88,6 +88,13 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
     if (sending === 'after-upload' && !uploading) send()
   }, [sending, uploading])
 
+  const isPublic = (
+    <p className='note'>
+      <Icon name='globe' />
+      Public, with your name on it
+    </p>
+  )
+
   if (sentBefore) return null
   return (
     <main className={view.letter ? 'middle for-letter' : 'middle'}>
@@ -97,6 +104,8 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
         </p>
       )}
       <h1 className='heading'>{view.words.asked.replace('{name}', () => asker.name)}</h1>
+      {/* A letter takes a while to write, so it says this first. */}
+      {view.letter && isPublic}
       <form
         ref={form}
         className={view.letter ? 'form' : 'box form'}
@@ -160,10 +169,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
           )}
         </button>
       </form>
-      <p className='note'>
-        <Icon name='globe' />
-        Public, with your name on it
-      </p>
+      {!view.letter && isPublic}
     </main>
   )
 }

@@ -75,7 +75,9 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
     setLoading(true)
     try {
       const res = await api.getClaim(claimId!)
-      setClaim(res.data.claim as any)
+      // A letter's PDF, and the hash it is signed with.
+      const { claim: saved, document: letter } = res.data as any
+      setClaim({ ...saved, ...(letter && { letter: letter.url, letterHash: letter.digestMultibase }) })
     } catch (err) {
       console.error('Error fetching claim:', err)
       setError('Could not load this claim.')

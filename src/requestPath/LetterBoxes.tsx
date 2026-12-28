@@ -14,17 +14,18 @@ const PARTS = ['How you know them', 'What you saw them do', 'Your recommendation
 
 const BLANK = { org: '', place: '', web: '', mail: '', title: '', logo: null }
 const USUAL = { greeting: 'To whom it may concern,', closing: 'Sincerely,' }
-/** A letter starts from their own letterhead, and from the draft they were sent when there is one. */
+/** A letter starts from their own letterhead and signature, and from the draft they were sent when there is one. */
 export const letterStart = (
   draft: Partial<Said>,
   document?: RequestDocument | null,
-  own?: Partial<Letterhead>
+  own: Partial<Said> = {}
 ): Partial<Said> => {
-  const usual = { ...BLANK, ...USUAL, ...own }
+  const usual = { ...BLANK, ...USUAL, ...own.letter }
+  const { ink } = own
   if (draft.letter) return { letter: draft.letter, words: draft.words ?? '', parts: draft.parts }
-  if (document?.kind !== 'text') return { letter: usual, parts: ['', '', ''] }
+  if (document?.kind !== 'text') return { letter: usual, ink, parts: ['', '', ''] }
   const { words, name, ...boxes } = splitDraft(document.text)
-  return { letter: { ...usual, ...boxes }, words, ...(name && { name }) }
+  return { letter: { ...usual, ...boxes }, ink, words, ...(name && { name }) }
 }
 
 export const missingFromLetter = (said: Said, document?: RequestDocument | null): string | undefined => {
@@ -175,6 +176,7 @@ const SheetToWrite = ({ said, problems, onChange, heading, when }: BoxesProps & 
   return (
     <div className='letter writing'>
       <div className='sheet'>
+        <p className='optional'>Letterhead (optional)</p>
         <div className='head'>
           <div className='org'>
             <label className='logo'>
@@ -188,7 +190,15 @@ const SheetToWrite = ({ said, problems, onChange, heading, when }: BoxesProps & 
               )}
               <input className='unseen' type='file' accept='image/*' aria-label='Logo' onChange={chooseLogo} />
             </label>
-            {line('org', 'Organization', { autoComplete: 'organization' })}
+            <textarea
+              className='line'
+              rows={1}
+              placeholder='Organization'
+              aria-label='Organization'
+              autoComplete='organization'
+              value={letter.org}
+              onChange={e => set({ org: e.target.value.replace(/\n/g, ' ') })}
+            />
           </div>
           <div className='contact'>
             {line('place', 'City', { autoComplete: 'address-level2' })}
@@ -241,7 +251,7 @@ const SheetToWrite = ({ said, problems, onChange, heading, when }: BoxesProps & 
             onChange={e => onChange({ name: e.target.value })}
           />
           <Problem>{problems.name}</Problem>
-          {line('title', 'Title', { autoComplete: 'organization-title' })}
+          {line('title', 'Title (optional)', { autoComplete: 'organization-title' })}
         </div>
       </div>
     </div>

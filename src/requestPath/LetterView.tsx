@@ -3,10 +3,6 @@ import type { CSSProperties } from 'react'
 import { Picture, SignerFacts } from './PieceView'
 import type { Letter, Piece, Sheet } from './types'
 
-/** The lines under the name, as the PDF has them (trust_claim_backend src/lib/letter/letter.ts roleLines). */
-const roleLines = ({ title, org }: Sheet) =>
-  [...title.split('\n'), org && !title.includes(org) ? org : ''].filter(Boolean)
-
 /** A typed name as a signature, as large as its line allows. */
 export const Script = ({ name }: { name: string }) => (
   <span className='script' aria-hidden='true' style={{ '--letters': Math.max(8, name.length) } as CSSProperties}>
@@ -67,7 +63,7 @@ const SheetView = ({ piece, letter, sheet }: { piece: Piece; letter: Letter; she
           <div className='sign'>
             <div>
               <b>{piece.name}</b>
-              {roleLines(sheet).map(line => (
+              {sheet.title.split('\n').map(line => (
                 <span key={line}>{line}</span>
               ))}
             </div>
