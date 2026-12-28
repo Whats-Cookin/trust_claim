@@ -15,6 +15,7 @@ const host = (page: string) => new URL(page).hostname.replace(/^www\./, '')
 
 export const AsPer = ({ piece, example }: { piece: Piece; example?: boolean }) => (
   <>
+    {piece.unsigned && <p className='as-per'>{piece.name} has not signed it on this site.</p>}
     {piece.vouches.map(({ id, name, words, when, signedInWith }) => (
       <p key={id} className='as-per'>
         <b>As per {name}</b> “{words}”
@@ -24,7 +25,6 @@ export const AsPer = ({ piece, example }: { piece: Piece; example?: boolean }) =
         </span>
       </p>
     ))}
-    {piece.unsigned && <p className='as-per'>{piece.name} has not signed it here.</p>}
     {!example && piece.facts.length > 0 && (
       <section className='facts'>
         <h2 className='heading small'>{piece.name}</h2>
@@ -142,7 +142,7 @@ export const Vouch = ({ piece, onChanged }: { piece: Piece; onChanged: () => Pro
     return (
       <button type='button' className='button plain wide' onClick={() => setOpen(true)}>
         <Icon name='check' />
-        Vouch for this letter
+        Say that {piece.name} signed it
       </button>
     )
   }
@@ -155,7 +155,7 @@ export const Vouch = ({ piece, onChanged }: { piece: Piece; onChanged: () => Pro
       ]}
       start={{ name: signedIn ? getIdentityHints().name : '' }}
       needed={{ words: 'Write how you know', name: 'Write your name' }}
-      button='Sign'
+      button='Add it, with your name'
       onCancel={() => setOpen(false)}
       onSend={async ({ words, name }) => {
         const id = await vouchFor(piece.id, key, words, name)
