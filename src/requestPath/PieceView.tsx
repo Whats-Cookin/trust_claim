@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import type { Piece } from './types'
 
 export const short = (uri: string) => {
@@ -74,8 +74,7 @@ const Picture = ({ piece }: { piece: Piece }) => {
 }
 
 /** A finished piece: the video or photo, and over it the words, who, when and the QR code. */
-/** `hand` takes the place of the signer's drawn name while it is being drawn. */
-export const PieceView = ({ piece, example = false, hand }: { piece: Piece; example?: boolean; hand?: ReactNode }) => (
+export const PieceView = ({ piece, example = false }: { piece: Piece; example?: boolean }) => (
   <article className={`piece${piece.video || piece.photo ? '' : ' words-only'}`}>
     <Picture piece={piece} />
     <div className='card'>
@@ -88,8 +87,7 @@ export const PieceView = ({ piece, example = false, hand }: { piece: Piece; exam
         </span>
       ) : null}
       {piece.words && <p className='quote'>“{piece.words}”</p>}
-      {hand}
-      {!hand && !example && piece.drawnName && (
+      {!example && piece.drawnName && (
         <img className='ink' src={piece.drawnName} alt={`${piece.name}, drawn by hand`} />
       )}
       <div className='who'>

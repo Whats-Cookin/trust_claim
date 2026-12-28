@@ -282,6 +282,10 @@ body {
   line-height: 1.6;
   box-shadow: inset 0 0 0 1.5px var(--line);
 }
+.rq .button.plain:hover:not(:disabled) {
+  filter: none;
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
 .rq .as-link {
   color: var(--link);
   font-weight: 600;
@@ -325,11 +329,20 @@ body {
   padding: 16px 22px;
   align-self: stretch;
 }
-.rq .link-sent {
-  font: 400 clamp(11.5px, 3.3vw, 14.5px)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: #555;
-  overflow-wrap: anywhere;
-  margin-top: -6px;
+/* On a phone the link is part of what gets sent; copying it is the lesser way. */
+.rq .copy.light {
+  border: 1.5px solid var(--line);
+}
+.rq .copy.light > span {
+  padding: 9px 13px;
+  font-size: 13.5px;
+}
+.rq .copy.light .as-link {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 9px 13px;
+  text-decoration: none;
 }
 .rq .ways {
   display: flex;
@@ -410,6 +423,9 @@ body {
   border-radius: 4px;
 }
 .rq .preview-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   background: #e3f2f7;
   border-radius: 4px;
   padding: 10px 14px;
@@ -517,7 +533,11 @@ body {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+/* As wide as its longest line: beside the QR code when that fits, else under it, never squeezed. */
 .rq .who {
+  display: flow-root;
+  width: max-content;
+  max-width: 100%;
   font-size: 15px;
   color: var(--gray);
   overflow-wrap: anywhere;
@@ -563,16 +583,6 @@ body {
 .rq .website {
   margin-top: 12px;
 }
-.rq .lead-on {
-  margin-top: 22px;
-  scroll-margin-bottom: 16px;
-}
-.rq .lead-on .ways {
-  margin-top: 12px;
-}
-.rq .lead-on .box {
-  padding: 18px 20px 20px;
-}
 .rq .hint {
   display: block;
   color: var(--gray);
@@ -580,10 +590,30 @@ body {
   line-height: 1.4;
   margin-top: 6px;
 }
-.rq .sign-ins {
+.rq .send-on {
+  margin-bottom: 24px;
+}
+.rq .signed-piece {
+  scroll-margin: 16px;
+}
+.rq .adds {
+  margin-top: 30px;
+}
+.rq .adds .problem {
+  margin-top: 8px;
+}
+.rq .add-box {
+  margin-top: 24px;
+  scroll-margin-top: 16px;
+}
+.rq .add-box .as-link {
+  justify-self: center;
+}
+.rq .choices {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: 10px;
+  margin-top: 12px;
 }
 /* As tall as Google's own button, which stands beside it. */
 .rq .choice,
@@ -595,6 +625,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  background: #fff;
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px #dadce0;
   font-weight: 500;
@@ -615,11 +646,9 @@ body {
   display: none;
 }
 
-/* The line to sign on, in the card, where the drawn name will stand */
+/* The line to draw a name on */
 .rq .pad {
   position: relative;
-  clear: both;
-  margin: 0 0 8px;
 }
 .rq .pad svg {
   display: block;

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
-import { onPhone } from './sharing'
 
 // The pad's own units; the server draws the same path (trust_claim_backend src/lib/media.ts).
 const WIDTH = 600
@@ -20,7 +19,7 @@ const strokePath = (points: Point[]): string => {
   return `${path}L${at(points[points.length - 1])}`
 }
 
-/** The line on the card where a name is written with a finger or a mouse. */
+/** The line a name is written on, with a finger or a mouse. */
 const Pad = ({ onChange }: { onChange: (path: string) => void }) => {
   const [strokes, setStrokes] = useState<Point[][]>([])
   const drawing = useRef(false)
@@ -43,7 +42,7 @@ const Pad = ({ onChange }: { onChange: (path: string) => void }) => {
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role='img'
-        aria-label='Sign here with a finger or a mouse, if you like'
+        aria-label='Draw your name here'
         onPointerDown={event => {
           event.preventDefault()
           event.currentTarget.setPointerCapture(event.pointerId)
@@ -67,7 +66,7 @@ const Pad = ({ onChange }: { onChange: (path: string) => void }) => {
           Clear
         </button>
       ) : (
-        <p aria-hidden='true'>Sign here with your {onPhone() ? 'finger' : 'mouse'}, if you like</p>
+        <p aria-hidden='true'>Draw your name here</p>
       )}
     </div>
   )

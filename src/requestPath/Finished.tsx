@@ -3,7 +3,7 @@ import { Fragment, useCallback, useState } from 'react'
 import AfterSending from './AfterSending'
 import { pieceAgain, takeDown } from './api'
 import { Icon } from './icons'
-import { askedOn, beenThrough, forgetSigned, keepBeenThrough, signerKey } from './keys'
+import { askedOn, forgetSigned, signerKey } from './keys'
 import { PersonLink, PieceView } from './PieceView'
 import Tools from './Tools'
 import type { Piece, View } from './types'
@@ -74,7 +74,6 @@ const HowSigned = ({ piece, onTakeDown }: { piece: Piece; onTakeDown?: () => Pro
 const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piece; emailCodes: boolean }) => {
   const [piece, setPiece] = useState(loaded)
   const [key] = useState(() => signerKey(loaded.id))
-  const [been, setBeen] = useState(() => beenThrough(loaded.id))
   const [asked] = useState(() => askedOn(view.route))
   const [gone, setGone] = useState(false)
   const refresh = useCallback(() => pieceAgain(view.route, loaded.id).then(setPiece), [view.route, loaded.id])
@@ -112,18 +111,7 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
   if (key) {
     return (
       <main className='middle'>
-        <AfterSending
-          view={view}
-          piece={piece}
-          emailCodes={emailCodes}
-          signerKey={key}
-          been={been}
-          onBeen={() => {
-            keepBeenThrough(piece.id)
-            setBeen(true)
-          }}
-          onAdded={refresh}
-        >
+        <AfterSending view={view} piece={piece} emailCodes={emailCodes} signerKey={key} onAdded={refresh}>
           {more}
         </AfterSending>
       </main>

@@ -13,8 +13,8 @@ export interface Signed {
   id: number
   token?: string
   key: string
-  /** The steps after sending are behind them. */
-  been?: boolean
+  /** They have sent it on to the person who asked. */
+  sent?: boolean
 }
 export interface Draft {
   words?: string
@@ -82,11 +82,11 @@ export const signerKey = (id: number): string | undefined => {
 }
 export const keepSigned = (signed: Signed) =>
   write(SIGNED, [signed, ...read<Signed[]>(SIGNED, []).filter(s => s.id !== signed.id)])
-export const beenThrough = (id: number): boolean => !!read<Signed[]>(SIGNED, []).find(s => s.id === id)?.been
-export const keepBeenThrough = (id: number) =>
+export const sentOn = (id: number): boolean => !!read<Signed[]>(SIGNED, []).find(s => s.id === id)?.sent
+export const keepSent = (id: number) =>
   write(
     SIGNED,
-    read<Signed[]>(SIGNED, []).map(s => (s.id === id ? { ...s, been: true } : s))
+    read<Signed[]>(SIGNED, []).map(s => (s.id === id ? { ...s, sent: true } : s))
   )
 export const forgetSigned = (id: number) =>
   write(

@@ -37,11 +37,13 @@ export const CopyButton = ({
   text,
   className = 'button plain',
   icon = 'copy',
+  onCopied,
   children
 }: {
   text: string
   className?: string
   icon?: string
+  onCopied?: () => void
   children: ReactNode
 }) => {
   const [copied, setCopied] = useState(false)
@@ -54,6 +56,7 @@ export const CopyButton = ({
       onClick={async () => {
         await copyText(text)
         setCopied(true)
+        onCopied?.()
         window.clearTimeout(timer.current)
         timer.current = window.setTimeout(() => setCopied(false), 2500)
       }}
@@ -65,21 +68,27 @@ export const CopyButton = ({
 }
 
 /** Their own text, WhatsApp and mail apps, opened with the message in them. */
-export const OwnApps = ({ message, subject }: { message: string; subject: string }) => {
+export const OwnApps = ({ message, subject, onUsed }: { message: string; subject: string; onUsed?: () => void }) => {
   const body = encodeURIComponent(message)
   return (
     <>
       {onPhone() && (
-        <a className='button plain' href={`sms:?&body=${body}`}>
+        <a className='button plain' href={`sms:?&body=${body}`} onClick={onUsed}>
           <Icon name='text' />
           Text
         </a>
       )}
-      <a className='button plain' href={`https://wa.me/?text=${body}`} target='_blank' rel='noopener noreferrer'>
+      <a
+        className='button plain'
+        href={`https://wa.me/?text=${body}`}
+        target='_blank'
+        rel='noopener noreferrer'
+        onClick={onUsed}
+      >
         <Icon name='whatsapp' />
         WhatsApp
       </a>
-      <a className='button plain' href={`mailto:?subject=${encodeURIComponent(subject)}&body=${body}`}>
+      <a className='button plain' href={`mailto:?subject=${encodeURIComponent(subject)}&body=${body}`} onClick={onUsed}>
         <Icon name='email' />
         Email
       </a>

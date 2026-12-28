@@ -1,4 +1,4 @@
-// For the person who was asked: words or a video, their name, send.
+// For the person who was asked: words or a video, their name, sign.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { checkAuth, getIdentityHints } from '../utils/authUtils'
 import { linkHolder, Problem, problemOf, sendAnswer } from './api'
@@ -23,6 +23,9 @@ const Stars = ({ value, onChange }: { value?: number; onChange: (stars: number) 
   </fieldset>
 )
 
+/** All of the form as the other person sees it, with nothing in it to press or fill in. */
+const LOOK_ONLY = { inert: '' }
+
 const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const { view, token, link } = page
   // Someone who already answered comes back to what they sent.
@@ -43,7 +46,6 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
   const [problem, setProblem] = useState<Problem | null>(null)
   const nameBox = useRef<HTMLInputElement>(null)
   const wordsBox = useRef<HTMLTextAreaElement>(null)
-  const started = !!words.trim() || !!videoUrl || uploading
 
   useEffect(() => {
     if (sentBefore) window.location.replace(`/${view.route}/${sentBefore.id}`)
@@ -73,11 +75,11 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
       dropDraft(token)
       window.location.replace(`/${view.route}/${id}#${key}`)
     } catch (err) {
-      setProblem(problemOf(err, 'That didn’t send. Your words are still here, try again.'))
+      setProblem(problemOf(err, 'That didn’t go through. Your words are still here, try again.'))
       setSending('no')
     }
   }
-  // They pressed send while the video was still going up.
+  // They pressed Sign while the video was still going up.
   useEffect(() => {
     if (sending === 'after-upload' && !uploading) send()
   }, [sending, uploading])
@@ -94,6 +96,7 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
       <form
         className='box form'
         noValidate
+        {...(preview && LOOK_ONLY)}
         onSubmit={event => {
           event.preventDefault()
           if (sending === 'no') send()
@@ -151,49 +154,45 @@ const Write = ({ page, preview }: { page: RequestPage; preview: boolean }) => {
             </span>
           )}
         </div>
-        {started && (
-          <>
-            <label>
-              Your name
-              <input
-                ref={nameBox}
-                className='input'
-                name='name'
-                autoComplete='name'
-                autoCapitalize='words'
-                enterKeyHint='send'
-                aria-invalid={problem?.field === 'name'}
-                value={name}
-                onChange={e => {
-                  setName(e.target.value)
-                  setProblem(null)
-                }}
-              />
-              {problem?.field === 'name' && (
-                <span className='problem' role='alert'>
-                  {problem.error}
-                </span>
-              )}
-            </label>
-            {problem && !problem.field && (
-              <p className='problem' role='alert'>
-                {problem.error}
-              </p>
-            )}
-            <button className='button' disabled={sending !== 'no' || preview}>
-              {sending === 'no' ? (
-                <>
-                  <Icon name='sign' />
-                  Sign and send
-                </>
-              ) : sending === 'now' ? (
-                'Sending'
-              ) : (
-                'Sending as soon as your video is up'
-              )}
-            </button>
-          </>
+        <label>
+          Your name
+          <input
+            ref={nameBox}
+            className='input'
+            name='name'
+            autoComplete='name'
+            autoCapitalize='words'
+            enterKeyHint='go'
+            aria-invalid={problem?.field === 'name'}
+            value={name}
+            onChange={e => {
+              setName(e.target.value)
+              setProblem(null)
+            }}
+          />
+          {problem?.field === 'name' && (
+            <span className='problem' role='alert'>
+              {problem.error}
+            </span>
+          )}
+        </label>
+        {problem && !problem.field && (
+          <p className='problem' role='alert'>
+            {problem.error}
+          </p>
         )}
+        <button className='button' disabled={sending !== 'no'}>
+          {sending === 'no' ? (
+            <>
+              <Icon name='sign' />
+              Sign
+            </>
+          ) : sending === 'now' ? (
+            'One moment'
+          ) : (
+            'Signing as soon as your video is up'
+          )}
+        </button>
       </form>
       <p className='note'>
         <Icon name='globe' />

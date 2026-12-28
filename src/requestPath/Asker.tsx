@@ -21,21 +21,21 @@ const SendBox = ({ view, name, link }: { view: View; name: string; link: string 
       <textarea className='input' rows={onPhone() ? 4 : 2} value={message} onChange={e => setMessage(e.target.value)} />
     </label>
   )
+  // The phone's share sheet has every way to send; the page offers that one.
   if (hasShareSheet()) {
     return (
       <div className='box form'>
         {words}
-        <p className='link-sent'>{shown}</p>
+        <div className='copy light'>
+          <span>{shown}</span>
+          <CopyButton text={link} className='as-link'>
+            Copy
+          </CopyButton>
+        </div>
         <button type='button' className='button' onClick={() => share({ text: whole })}>
           <Icon name='send' />
           Send
         </button>
-        <div className='ways'>
-          <OwnApps message={whole} subject={subject} />
-          <CopyButton text={link} icon='link'>
-            Copy link
-          </CopyButton>
-        </div>
       </div>
     )
   }
