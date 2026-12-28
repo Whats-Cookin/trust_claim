@@ -9,6 +9,15 @@ interface AuthState {
   did?: string
 }
 
+// A browser that blocks all storage throws on every read; to us that is a person who is not signed in.
+const kept = (name: string): string | null => {
+  try {
+    return localStorage.getItem(name)
+  } catch {
+    return null
+  }
+}
+
 // What to sign an endorsement with, learned at sign-in: the backend issues a
 // token carrying only userId, so the name and profile link have to be kept here
 // when the provider hands them over.
@@ -133,10 +142,10 @@ const isJwtExpired = (token: string): boolean => {
 }
 
 export const checkAuth = () => {
-  const accessToken = localStorage.getItem('accessToken')
-  const refreshToken = localStorage.getItem('refreshToken')
-  const ethAddress = localStorage.getItem('ethAddress') || undefined
-  const did = localStorage.getItem('did')
+  const accessToken = kept('accessToken')
+  const refreshToken = kept('refreshToken')
+  const ethAddress = kept('ethAddress') || undefined
+  const did = kept('did')
 
   // JWT auth is primary authentication method.
   // Session lives as long as the refresh token; access token is renewed by the axios interceptor.
@@ -155,13 +164,13 @@ export const getAuthHeaders = () => {
   const headers: Record<string, string> = {}
 
   // Add JWT auth if available
-  const accessToken = localStorage.getItem('accessToken')
+  const accessToken = kept('accessToken')
   if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`
   }
 
   // Add DID auth if available
-  const did = localStorage.getItem('did')
+  const did = kept('did')
   if (did) {
     headers['X-DID'] = did
   }

@@ -466,6 +466,10 @@ body {
 .rq .middle .pic + .card {
   margin: -54px 26px 0;
 }
+/* While it plays, the card makes room for the video's own controls. */
+.rq .pic.playing + .card {
+  margin-top: 12px !important;
+}
 .rq .card-qr {
   float: right;
   margin: -8px -14px 0 6px;
