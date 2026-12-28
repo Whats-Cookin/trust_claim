@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /oauth/
+Disallow: /auth/
+Disallow: /sso/
+
+Sitemap: https://live.linkedtrust.us/sitemap.xml

@@ -5,6 +5,7 @@ import { darkModeTheme, lightModeTheme } from './Theme'
 import Loader from './components/Loader'
 import Snackbar from './components/Snackbar'
 import Navbar from './components/Navbar'
+import PageTitle from './components/PageTitle'
 import Login from './containers/Login'
 import SsoInvite from './containers/SsoInvite'
 import SsoLogin from './containers/SsoLogin'
@@ -117,6 +118,7 @@ const App = () => {
   return (
     <ThemeProvider theme={isDarkMode ? darkModeTheme : lightModeTheme}>
       <CssBaseline />
+      <PageTitle />
       {globalStyles}
 
       {!isLoginPage && !isRegisterPage && !isEmbedPage && !isInvitePage && (
