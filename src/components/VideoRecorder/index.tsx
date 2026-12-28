@@ -569,7 +569,8 @@ const VideoRecorder: React.FC<VideoRecorderProps> = ({
         )}
       </Box>
 
-      {['idle', 'requesting', 'ready', 'recording'].includes(status) && (
+      {/* While recording, the timer shows it. */}
+      {['idle', 'requesting', 'ready'].includes(status) && (
         <Typography
           variant='caption'
           sx={{ display: 'block', textAlign: 'center', mt: 1, color: theme.palette.text.secondary }}

@@ -15,6 +15,12 @@ const WRITTEN = {
   before: 'On the PDF when it came'
 }
 
+/** What the signature covers. */
+const covered = ({ letter, stars, words }: Piece) => {
+  const said = letter ? 'letter, its PDF' : [stars && 'stars', words && 'words'].filter(Boolean).join(', the ')
+  return said ? `${said} and the name as they were sent` : 'name as it was sent'
+}
+
 const HowSigned = ({ piece }: { piece: Piece }) => (
   <details className='how-signed'>
     <summary>How this was signed</summary>
@@ -49,16 +55,15 @@ const HowSigned = ({ piece }: { piece: Piece }) => (
           <dd>{WRITTEN[piece.letter.signature]}</dd>
         </>
       )}
-      {piece.drawnName && (
+      {piece.video && (
         <>
-          <dt>Drawn name</dt>
-          <dd>Drawn by the signer on this page</dd>
+          <dt>Video</dt>
+          <dd>Given by the signer, unsigned</dd>
         </>
       )}
       <dt>Signature</dt>
       <dd>
-        LinkedTrust signed the {piece.letter ? 'letter, its PDF' : piece.stars ? 'stars, the words' : 'words'} and the
-        name as they were sent, {piece.when}
+        LinkedTrust signed the {covered(piece)}, {piece.when}
       </dd>
       <dt>Record</dt>
       <dd>
