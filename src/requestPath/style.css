@@ -67,24 +67,22 @@ body {
 .rq header {
   display: flex;
   align-items: center;
-  padding: 12px 28px;
+  height: 61px;
+  padding: 0 20px;
   background: #fff;
   border-bottom: 1px solid var(--line);
 }
+/* The same as the logo on linkedtrust.us (site.css, .nav-logo). */
 .rq .logo-link {
   display: flex;
   align-items: center;
-  font-weight: 700;
-  font-size: 18px;
+  gap: 6.4px;
+  font-weight: 800;
+  font-size: 18.4px;
   white-space: nowrap;
-}
-.rq .logo-link img {
-  width: 32px;
-  margin-right: 9px;
 }
 .rq .logo-link span {
   color: #00b2e5;
-  margin-left: 4px;
 }
 
 .rq h1 {
@@ -127,7 +125,7 @@ body {
 .rq .start {
   display: grid;
   grid-template-columns: 1fr 52%;
-  min-height: calc(100vh - 57px);
+  min-height: calc(100vh - 61px);
 }
 .rq .start.alone {
   display: block;
@@ -819,9 +817,6 @@ body {
   }
 }
 @media (max-width: 820px) {
-  .rq header {
-    padding: 11px 16px;
-  }
   .rq h1 {
     font-size: 36px;
   }

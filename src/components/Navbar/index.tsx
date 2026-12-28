@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
 import Toolbar from '@mui/material/Toolbar'
-import Typography from '@mui/material/Typography'
-import { useMediaQuery, useTheme, Button } from '@mui/material'
+import { useMediaQuery, useTheme, Button, Link } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import SearchBar from '../searchbar'
 import Logo from '../../assets/logolinkedtrust.svg'
 import { IdentityButton } from '../IdentityManager'
 import { hasIdentity } from '../../utils/web3Auth'
+import { WEBSITE } from '../../utils/settings'
 
 interface NavbarProps {
   isAuth: boolean
@@ -73,19 +73,25 @@ const Navbar: React.FC<NavbarProps> = ({ isAuth, toggleTheme, isDarkMode, isSide
             textWrap: 'wrap'
           }}
         >
-          <img src={Logo} alt='LinkedTrust Logo' style={{ width: '28px', height: '28px', marginRight: isSmallScreen ? '8px' : '16px' }} />
-          <Typography
-            variant='body1'
+          {/* The same logo, with the same way back, as on linkedtrust.us. */}
+          <Link
+            href={WEBSITE}
+            aria-label='LinkedTrust'
+            underline='none'
             sx={{
-              color: theme.palette.maintext,
-              flexWrap: 'wrap',
-              fontSize: isSmallScreen ? '15px' : '20px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6.4px',
+              color: theme.palette.texts,
+              fontSize: '18.4px',
+              fontWeight: 800,
               whiteSpace: 'nowrap',
-              transition: 'opacity 0.3s'
+              '& span': { color: '#00b2e5' }
             }}
           >
-            Linked Trust
-          </Typography>
+            <img src={Logo} alt='' width={28} height={28} />
+            Linked<span>Trust</span>
+          </Link>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', marginLeft: 'auto', gap: 2 }}>
           <SearchBar />
