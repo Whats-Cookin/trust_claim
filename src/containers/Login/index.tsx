@@ -1,7 +1,7 @@
 import React, { useEffect, useCallback, useState } from 'react'
 import axios from '../../axiosInstance'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { connectWallet, createDidFromAddress } from '../../utils/web3Auth'
+import { connectWallet, createDidFromAddress, walletSignIn } from '../../utils/web3Auth'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -53,8 +53,11 @@ const Login = ({ toggleSnackbar, setSnackbarMessage, setLoading, toggleTheme, is
 
   const queryParams = useQueryParams()
   const githubAuthCode = queryParams.get('code')
-  const accessToken = queryParams.get('accessToken')
-  const refreshToken = queryParams.get('refreshToken')
+  // Bluesky sign-in returns tokens in the URL fragment so they stay out of logs.
+  const hashParams = new URLSearchParams(window.location.hash.slice(1))
+  const accessToken = hashParams.get('accessToken') || queryParams.get('accessToken')
+  const refreshToken = hashParams.get('refreshToken') || queryParams.get('refreshToken')
+  if (hashParams.get('accessToken')) window.history.replaceState(null, '', window.location.pathname + window.location.search)
 
   // Persist OIDC flow params on first arrival, before any external login round-trip.
   useEffect(() => {
@@ -98,10 +101,7 @@ const Login = ({ toggleSnackbar, setSnackbarMessage, setLoading, toggleTheme, is
 
       // Optional: Send to backend to create/verify account
       try {
-        const res = await axios.post('/auth/wallet', {
-          address,
-          did
-        })
+        const res = await walletSignIn(axios, address)
         if (res.data.accessToken) {
           handleAuthSuccess({
             accessToken: res.data.accessToken,

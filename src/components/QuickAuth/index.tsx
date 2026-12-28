@@ -16,7 +16,7 @@ import {
 import { GoogleLogin } from '@react-oauth/google'
 import { useForm } from 'react-hook-form'
 import axios from '../../axiosInstance'
-import { connectWallet, createDidFromAddress } from '../../utils/web3Auth'
+import { connectWallet, createDidFromAddress, walletSignIn } from '../../utils/web3Auth'
 import { handleAuthSuccess, setIdentityHints } from '../../utils/authUtils'
 import metaicon from '../../containers/Login/metamask-icon.svg'
 
@@ -95,7 +95,7 @@ const QuickAuth = ({
       handleAuthSuccess({ ethAddress: address, did })
 
       try {
-        const res = await axios.post('/auth/wallet', { address, did })
+        const res = await walletSignIn(axios, address)
         if (res.data.accessToken) {
           handleAuthSuccess({
             accessToken: res.data.accessToken,

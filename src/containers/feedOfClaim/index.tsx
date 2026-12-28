@@ -39,6 +39,28 @@ import Redirection from '../../components/RedirectPage'
 import { sleep } from '../../utils/promise.utils'
 import Badge from './Badge'
 
+// Search highlighting as React elements: claim text is never parsed as HTML.
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const Highlighted = ({ text, term, color }: { text: string; term: string; color: string }) => {
+  const t = term.trim()
+  if (!t) return <>{text}</>
+  const parts = text.split(new RegExp(`(${escapeRegExp(t)})`, 'gi'))
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.toLowerCase() === t.toLowerCase() ? (
+          <span key={i} style={{ backgroundColor: color }}>
+            {part}
+          </span>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  )
+}
+
+
 const CLAIM_ROOT_URL = `${BACKEND_BASE_URL}/claims`
 const PAGE_LIMIT = 50
 
@@ -67,16 +89,10 @@ const ClaimName = ({ claim, searchTerm }: { claim: Claim; searchTerm: string }) 
   const subject = getEntityData(claim.subject)
   const displayName = subject.name || extractProfileName(subject.uri)
   const theme = useTheme()
-  const highlightedName = searchTerm.trim()
-    ? displayName.replace(
-        new RegExp(`(${searchTerm})`, 'gi'),
-        (match: string) => `<span style="background-color:${theme.palette.searchBarBackground};">${match}</span>`
-      )
-    : displayName
 
   return (
     <Typography variant='body2' sx={{ marginBottom: '10px', color: theme.palette.texts }}>
-      <span dangerouslySetInnerHTML={{ __html: highlightedName }} />
+      <Highlighted text={displayName} term={searchTerm} color={theme.palette.searchBarBackground} />
       <OpenInNewIcon sx={{ marginLeft: '5px', color: theme.palette.texts, fontSize: '1rem' }} />
     </Typography>
   )
@@ -85,16 +101,10 @@ const ClaimName = ({ claim, searchTerm }: { claim: Claim; searchTerm: string }) 
 const SourceLink = ({ claim, searchTerm }: { claim: Claim; searchTerm: string }) => {
   const displayLink = claim.sourceURI ? extractSourceName(claim.sourceURI) : ''
   const theme = useTheme()
-  const highlightedLink = searchTerm.trim()
-    ? displayLink.replace(
-        new RegExp(`(${searchTerm})`, 'gi'),
-        (match: string) => `<span style="background-color:${theme.palette.searchBarBackground};">${match}</span>`
-      )
-    : displayLink
 
   return (
     <Typography variant='body2' sx={{ color: theme.palette.texts }}>
-      From: <span dangerouslySetInnerHTML={{ __html: highlightedLink }} />
+      From: <Highlighted text={displayLink} term={searchTerm} color={theme.palette.searchBarBackground} />
     </Typography>
   )
 }
@@ -360,16 +370,10 @@ const FeedClaim: React.FC<IHomeProps> = () => {
                                   color: theme.palette.texts
                                 }}
                               >
-                                <span
-                                  dangerouslySetInnerHTML={{
-                                    __html: searchTerm
-                                      ? claim.statement.replace(
-                                          new RegExp(`(${searchTerm})`, 'gi'),
-                                          (match: any) =>
-                                            `<span style="background-color:${theme.palette.searchBarBackground};">${match}</span>`
-                                        )
-                                      : claim.statement
-                                  }}
+                                <Highlighted
+                                  text={claim.statement}
+                                  term={searchTerm || ''}
+                                  color={theme.palette.searchBarBackground}
                                 />
                               </Typography>
                             )}

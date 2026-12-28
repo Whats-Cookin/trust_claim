@@ -12,7 +12,7 @@ import metaicon from './metamask-icon.svg'
 import styles from './styles'
 import ILoginProps from './types'
 import loginIllustrationPhone from '../../assets/images/loginIllustrationPhone.svg'
-import { connectWallet, createDidFromAddress } from '../../utils/web3Auth'
+import { connectWallet, createDidFromAddress, walletSignIn } from '../../utils/web3Auth'
 // Ceramic removed
 import LogoutIcon from '@mui/icons-material/Logout'
 import circles from '../../assets/images/Circles.svg'
@@ -59,10 +59,7 @@ const MobileLogin = ({ toggleSnackbar, setSnackbarMessage, setLoading, toggleThe
 
       // Optional: Send to backend to create/verify account
       try {
-        const res = await axios.post('/auth/wallet', {
-          address,
-          did
-        })
+        const res = await walletSignIn(axios, address)
         if (res.data.accessToken) {
           handleAuthSuccess({
             accessToken: res.data.accessToken,

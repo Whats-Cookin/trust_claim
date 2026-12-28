@@ -221,3 +221,17 @@ export const hasIdentity = (): boolean => {
   const identity = getUserIdentity()
   return !!(identity.did || identity.address)
 }
+
+// Sign in to the backend by signing its one-time challenge with the wallet.
+// The server only issues a session for a signature that recovers to `address`.
+export const walletSignIn = async (
+  http: { post: (url: string, body: any) => Promise<{ data: any }> },
+  address: string
+): Promise<{ data: any }> => {
+  const { data } = await http.post('/auth/wallet/challenge', { address })
+  const signature: string = await window.ethereum.request({
+    method: 'personal_sign',
+    params: [data.message, address]
+  })
+  return http.post('/auth/wallet', { address, message: data.message, signature })
+}

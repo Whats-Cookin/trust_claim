@@ -141,6 +141,8 @@ const Testimonial: React.FC = () => {
           aspect: invite.aspect || undefined,
           howKnown: 'FIRST_HAND',
           effectiveDate: new Date().toISOString(),
+          // The invite is what lets a stranger answer without an account.
+          inviteToken: token,
           sourceURI: profile.trim() || undefined,
           stars: stars && stars > 0 ? stars : undefined,
           images: [] as [],
