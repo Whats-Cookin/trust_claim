@@ -13,7 +13,7 @@ import type { Piece, View } from './types'
 const WRITTEN = {
   drawn: 'Drawn by the signer on this page',
   typed: 'Their typed name, in a script',
-  before: 'On the PDF when it came'
+  before: 'On the PDF when it was added'
 }
 
 /** What the signature covers. */
@@ -56,7 +56,7 @@ const HowSigned = ({ piece }: { piece: Piece }) => (
       )}
       {piece.letter && (
         <>
-          <dt>Written name</dt>
+          <dt>{piece.letter.signature === 'before' ? 'Signature by hand' : 'Written name'}</dt>
           <dd>{WRITTEN[piece.letter.signature]}</dd>
         </>
       )}

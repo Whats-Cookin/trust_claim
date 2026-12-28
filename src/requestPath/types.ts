@@ -99,7 +99,7 @@ export interface Piece {
     record: string
     signedInWith: { with: string; link: string | null } | null
   }[]
-  facts: { words: string; page: string; record: string }[]
+  facts: { words: string; page: string; record: string; read: string }[]
   picture: string
 }
 

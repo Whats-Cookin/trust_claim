@@ -38,6 +38,7 @@ export const AsPer = ({ piece, example }: { piece: Piece; example?: boolean }) =
             </li>
           ))}
         </ul>
+        <p className='hint'>Read on these pages by LinkedTrust, {piece.facts[0].read}</p>
       </section>
     )}
   </>
