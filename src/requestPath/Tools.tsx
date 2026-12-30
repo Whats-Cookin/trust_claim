@@ -29,7 +29,8 @@ const savesWithShareSheet = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
-const Tools = ({ piece }: { piece: Piece }) => {
+/** `one`: what the view calls a piece. Its link is not the link to send, so the button names it. */
+const Tools = ({ piece, one }: { piece: Piece; one: string }) => {
   const [website, setWebsite] = useState(false)
   const file = useRef<File>()
   const kept = fileOf(piece)
@@ -81,7 +82,7 @@ const Tools = ({ piece }: { piece: Piece }) => {
           </button>
         )}
         <CopyButton text={piece.address} className='' icon='link'>
-          Copy its link
+          Link to this {one}
         </CopyButton>
       </div>
       {website && (

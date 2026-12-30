@@ -133,7 +133,7 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
       </div>
       {/* Most who open this only read it. The person it is about finds their name here, on any device. */}
       {taking ? (
-        <Tools piece={piece} />
+        <Tools piece={piece} one={view.words.one} />
       ) : piece.letter ? (
         <div className='take'>
           <a href={piece.letter.pdf} target='_blank' rel='noopener noreferrer'>
