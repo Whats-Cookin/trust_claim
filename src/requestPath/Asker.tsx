@@ -238,6 +238,7 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         </p>
         {!count && (
           <p className='note'>
+            {!file.there && 'The same link works for everyone you ask. '}
             {words.many[0].toUpperCase() + words.many.slice(1)} show up on this page
             {view.letter ? ', and are public.' : '.'}
           </p>
@@ -247,7 +248,7 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
       {answers.map(piece => (
         <section className='answer' key={piece.id}>
           <PieceView piece={piece} />
-          <Tools piece={piece} />
+          <Tools piece={piece} one={words.one} />
           {piece.unsigned && (
             <p className='your-own'>
               <button type='button' className='as-link' onClick={() => takeDown(piece.id, accessKey).then(look)}>

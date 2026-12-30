@@ -452,9 +452,6 @@ body {
   border-radius: 4px;
 }
 .rq .preview-bar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   background: #e3f2f7;
   border-radius: 4px;
   padding: 10px 14px;

@@ -7,6 +7,7 @@ in the asker's own browser, in a stranger's, and on a new device. Deletes what i
 View: endorsement, testimonial, testimonial-nonprofit, letter. Device: phone, computer. Screenshots go in the last argument.
 CHROME: path of a browser to use in place of playwright's own."""
 import os,sys,re
+from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 base,view,dev,out=sys.argv[1:5]; os.makedirs(out,exist_ok=True)
 SHARE="const mm=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('pointer: coarse')?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:mm(q);navigator.share=async d=>{(window.__shared=window.__shared||[]).push(d)};navigator.canShare=()=>false;"
@@ -35,7 +36,7 @@ with sync_playwright() as pw:
         s=p.evaluate('window.__shared[0].text'); ok('Send hands over the same link', s.endswith(link) and '#' not in s, s)
     else:
         for h in [a.get_attribute('href') for a in p.query_selector_all('.ways a')]:
-            ok('app link carries it: '+h[:22], re.search(re.escape(link.split('//')[1].replace('/','%2F'))+'$',h), h)
+            ok('app link carries it: '+h[:22], unquote(h).endswith(link), h)
     p.get_by_label('Your message').fill('Hello, words of my own.'); p.reload(wait_until='networkidle'); p.wait_for_timeout(900)
     ok('their message is still there', p.get_by_label('Your message').input_value()=='Hello, words of my own.')
     p.locator('.elsewhere summary').click(); snap(p,'asker-private')
