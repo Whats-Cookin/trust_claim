@@ -1,5 +1,5 @@
-// For the signer. It is signed and already on the page of the person who asked, whom nobody has told:
-// that comes first. What they add later shows at the same address, so nothing is lost by telling now.
+// For the signer. It is signed and already on the page of the person who asked, and says so. Nobody has
+// told them: that comes first. What they add later shows at the same address, so nothing is lost by telling now.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Additions from './Additions'
@@ -109,13 +109,15 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
   }
   return (
     <>
-      {/* On a phone the one button says who to tell. */}
-      <h1 className='heading'>{sent ? `Thank you, ${piece.name}` : hasShareSheet() ? 'Signed' : `Signed. ${tell}`}</h1>
+      <h1 className='heading'>{sent ? `Thank you, ${piece.name}` : `Signed. ${piece.on.name} can see it.`}</h1>
       <div className='send-on'>
+        {/* On a phone the one button says who to tell. */}
+        {!hasShareSheet() && !sent && <h2 className='heading small'>{tell}</h2>}
         {hasShareSheet() ? (
           <button
             type='button'
-            className={sent ? 'button wide plain' : 'button wide'}
+            // A customer has no need to tell a business; someone who did a favor may want to.
+            className={sent || view.about === 'ORGANIZATION' ? 'button wide plain' : 'button wide'}
             onClick={() => share({ text: message }).then(handedOver => handedOver && onSent())}
           >
             <Icon name='send' />
