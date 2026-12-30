@@ -108,6 +108,8 @@ export interface Piece {
 export interface RequestPage {
   page: 'request'
   view: View
+  /** The asker's own page. Otherwise it is the link they send. */
+  mine: boolean
   token: string
   name: string
   link: string

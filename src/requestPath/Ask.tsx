@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { changeAsker, createRequest, putDocument } from './api'
 import { Icon } from './icons'
-import { askedOn, JUST_MADE } from './keys'
+import { askedOn, JUST_MADE, ownPage } from './keys'
 import LetterFile, { isPdfName, problemWithFile } from './LetterFile'
 import NameAndLink from './NameAndLink'
 import { PieceView } from './PieceView'
@@ -15,7 +15,7 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
   )
 
   useEffect(() => {
-    if (asked) window.location.replace(`/${view.route}/${asked.token}`)
+    if (asked) window.location.replace(ownPage(view.route, asked.token))
   }, [asked, view.route])
   if (asked) return null
 
@@ -33,7 +33,7 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
     else made.current = await createRequest(view.route, name, link)
     const { token, key } = made.current
     if (file) await putDocument(token, key, file)
-    window.location.replace(`/${view.route}/${token}?${JUST_MADE}#${key}`)
+    window.location.replace(`${ownPage(view.route, token)}?${JUST_MADE}#${key}`)
   }
 
   return (
@@ -54,7 +54,7 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
           ))}
         </ol>
         {elsewhere.map(own => (
-          <a key={own.token} className='button plain own-page' href={`/${own.view}/${own.token}`}>
+          <a key={own.token} className='button plain own-page' href={ownPage(own.view, own.token)}>
             <Icon name='user' />
             Your {words.many} for {own.name}
           </a>
