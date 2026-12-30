@@ -1,9 +1,9 @@
 // For the person who asked: their link to send, and the answers as they come in.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { answersFor, changeAsker, problemOf, putDocument, removeDocument, takeDown } from './api'
 import { PutUp } from './AsPer'
 import { Icon } from './icons'
-import { alsoAsked, JUST_MADE, keepAsker } from './keys'
+import { alsoAsked, JUST_MADE, keepAsker, linkToSend, ownPage } from './keys'
 import LetterFile, { problemWithFile } from './LetterFile'
 import NameAndLink from './NameAndLink'
 import { PieceView, short } from './PieceView'
@@ -19,15 +19,17 @@ interface SendBoxProps {
   link: string
   /** A letter to sign goes with it. */
   withFile: boolean
+  /** They have sent it before: the link and the ways to send it, without the message to write. */
+  brief: boolean
 }
 
-const SendBox = ({ view, name, link, withFile }: SendBoxProps) => {
+const SendBox = ({ view, name, link, withFile, brief }: SendBoxProps) => {
   const [typed, setMessage] = useState<string>()
   const message = typed ?? ((withFile && view.words.messageWithFile) || view.words.message)
   const whole = `${message.trim()}\n${link}`.trim()
   const shown = link.replace(/^https?:\/\//, '')
   const subject = view.words.subject.replace('{name}', () => name)
-  const words = (
+  const words = !brief && (
     <label>
       Your message
       <textarea className='input' rows={onPhone() ? 4 : 2} value={message} onChange={e => setMessage(e.target.value)} />
@@ -67,18 +69,34 @@ const SendBox = ({ view, name, link, withFile }: SendBoxProps) => {
   )
 }
 
+/** The way back to this page without this browser. It is not the link to send, so it takes a second tap. */
+const ElsewhereToo = ({ address, many }: { address: string; many: string }) => (
+  <details className='elsewhere'>
+    <summary>Open this page on another device</summary>
+    <p>This link opens your own page. Keep it to yourself.</p>
+    {hasShareSheet() ? (
+      <button type='button' className='button plain' onClick={() => share({ text: `My ${many}: ${address}` })}>
+        <Icon name='keep' />
+        Send it to myself
+      </button>
+    ) : (
+      <CopyButton text={address} icon='keep'>
+        Copy my own page’s link
+      </CopyButton>
+    )}
+  </details>
+)
+
 const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) => {
   const { view, token } = page
   const { words } = view
-  const link = `${window.location.origin}/${view.route}/${token}`
+  const link = window.location.origin + linkToSend(view.route, token)
   const [answers, setAnswers] = useState<Piece[] | null>(null)
-  const [asking, setAsking] = useState(false)
   const [changing, setChanging] = useState(false)
   const [asker, setAsker] = useState({ name: page.name, link: page.link })
   // They made the link a moment ago; whoever comes back is told whether anyone answered.
   const [justMade, setJustMade] = useState(() => new URLSearchParams(window.location.search).has(JUST_MADE))
   const [others] = useState(() => alsoAsked(view.route, token))
-  const sendBox = useRef<HTMLDivElement>(null)
   const { name } = asker
   // A letter to sign, or a draft of it.
   const [file, setFile] = useState({ there: page.document, busy: false, problem: undefined as string | undefined })
@@ -114,12 +132,9 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
   useEffect(() => {
     if (justMade) window.history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, [])
-  useEffect(() => {
-    if (asking) sendBox.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [asking])
 
   if (!answers) return <main className='middle' aria-busy='true' />
-  const mine = `${link}#${accessKey}`
+  const mine = `${window.location.origin}${ownPage(view.route, token)}#${accessKey}`
   const count = answers.length
   if (changing && !count) {
     return (
@@ -161,15 +176,43 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
       onRemove={() => changeFile(() => removeDocument(token, accessKey).then(() => null))}
     />
   )
+  const toWhom = words.steps[0].text
   return (
     <main className='middle'>
       <h1 className='heading'>
         {count
           ? `${name}, you have ${count} ${count === 1 ? words.one : words.many}`
           : justMade
-          ? `${name}, this is your link`
+          ? toWhom
           : `${name}, no ${words.many} yet`}
       </h1>
+
+      {/* On top every time: a business sends it to every customer. */}
+      <div className='send-on'>
+        {(count > 0 || !justMade) && (
+          <h2 className='heading small'>{waiting ? `Ask ${waiting.name} to sign it` : toWhom}</h2>
+        )}
+        {view.letter && file.there && !waiting && letterFile}
+        {file.there?.kind === 'pdf' && !count && <PutUp view={view} token={token} accessKey={accessKey} />}
+        <SendBox
+          view={view}
+          name={name}
+          link={link}
+          withFile={file.there?.kind === 'pdf'}
+          brief={count > 0 && !waiting}
+        />
+        <p className='note'>
+          <a className='as-link' href={linkToSend(view.route, token)}>
+            <Icon name='eye' />
+            See what they see
+          </a>
+        </p>
+        {!count && (
+          <p className='note'>
+            Their {words.one} shows up on this page{view.letter ? ', and is public.' : '.'}
+          </p>
+        )}
+      </div>
 
       {answers.map(piece => (
         <section className='answer' key={piece.id}>
@@ -185,47 +228,8 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         </section>
       ))}
 
-      <div ref={sendBox} className='send-again'>
-        {count > 0 && !asking && !waiting ? (
-          <button type='button' className='button wide' onClick={() => setAsking(true)}>
-            <Icon name='plus' />
-            Ask one more person
-          </button>
-        ) : (
-          <>
-            {count > 0 && (
-              <h2 className='heading small'>
-                {waiting ? `Ask ${waiting.name} to sign it` : 'Send your link to one more person'}
-              </h2>
-            )}
-            {view.letter && file.there && !waiting && letterFile}
-            {file.there?.kind === 'pdf' && !count && <PutUp view={view} token={token} accessKey={accessKey} />}
-            <SendBox view={view} name={name} link={link} withFile={file.there?.kind === 'pdf'} />
-            {!count && (
-              <p className='note'>
-                Their {words.one} shows up on this page{view.letter ? ', and is public.' : '.'}
-              </p>
-            )}
-          </>
-        )}
-      </div>
-
       <div className='after quiet'>
         {view.letter && !file.there && letterFile}
-        <a href={`/${view.route}/${token}?as-guest`}>
-          <Icon name='eye' />
-          See what they see
-        </a>
-        {hasShareSheet() ? (
-          <button type='button' onClick={() => share({ text: `My ${words.many}: ${mine}` })}>
-            <Icon name='keep' />
-            Send this page to myself
-          </button>
-        ) : (
-          <CopyButton text={mine} className='' icon='keep'>
-            Copy the private link to this page
-          </CopyButton>
-        )}
         {count ? (
           <a href={`/${view.route}?new`}>
             <Icon name='plus' />
@@ -238,11 +242,12 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
           </button>
         )}
         {others.map(other => (
-          <a key={other.token} href={`/${view.route}/${other.token}`}>
+          <a key={other.token} href={ownPage(view.route, other.token)}>
             <Icon name='link' />
             Your page for {other.name}, {short(other.link)}
           </a>
         ))}
+        <ElsewhereToo address={mine} many={words.many} />
       </div>
     </main>
   )

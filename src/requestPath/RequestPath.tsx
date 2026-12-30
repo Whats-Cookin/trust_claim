@@ -1,10 +1,11 @@
 // The request path: ask, send, answer, keep. The server says which page this is and which view
 // it belongs to; every word that differs between views comes with the view.
 import logo from '../assets/logolinkedtrust.svg'
+import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { WEBSITE } from '../utils/settings'
-import { askerKey } from './keys'
-import type { Page, View } from './types'
+import { askerKey, isOldOwnPage, linkToSend, ownPage } from './keys'
+import type { Page, RequestPage, View } from './types'
 import Ask from './Ask'
 import AskLink from './AskLink'
 import Asker from './Asker'
@@ -24,17 +25,25 @@ const Gone = ({ title, view }: { title: string; view: View }) => (
   </main>
 )
 
+const GoTo = ({ address }: { address: string }) => {
+  useEffect(() => window.location.replace(address), [address])
+  return null
+}
+
 const Screen = ({ page }: { page: Page }) => {
   const { view } = page
   if (page.page === 'ask') return <Ask view={view} example={page.example} />
   if (page.page === 'piece') return <Finished view={view} piece={page.piece} emailCodes={page.emailCodes} />
   if (page.page === 'gone') return <Gone title='This link isn’t working' view={view} />
 
-  const key = askerKey(page)
-  const asGuest = new URLSearchParams(window.location.search).has('as-guest')
-  if (key && !asGuest) return <Asker page={page} accessKey={key} />
+  if (page.mine) return <Mine page={page} />
+  if (isOldOwnPage()) return <GoTo address={ownPage(view.route, page.token) + window.location.hash} />
   if (page.expired) return <Gone title='This link has expired' view={view} />
-  return <Write page={page} preview={!!key && asGuest} />
+  return <Write page={page} />
+}
+const Mine = ({ page }: { page: RequestPage }) => {
+  const [key] = useState(() => askerKey(page))
+  return key ? <Asker page={page} accessKey={key} /> : <GoTo address={linkToSend(page.view.route, page.token)} />
 }
 
 /** The view's own colors, for style.css. */

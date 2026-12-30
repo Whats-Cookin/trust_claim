@@ -804,8 +804,26 @@ body {
 .rq .after.quiet > *:hover {
   text-decoration: underline;
 }
-.rq .send-again .heading.small {
+.rq .send-on .heading.small {
   margin-bottom: 14px;
+}
+.rq .send-on + .answer {
+  margin-top: 40px;
+}
+.rq .after.quiet .elsewhere {
+  display: block;
+  margin-top: 6px;
+}
+.rq .after.quiet .elsewhere:hover {
+  text-decoration: none;
+}
+.rq .elsewhere summary {
+  cursor: pointer;
+}
+.rq .elsewhere p {
+  color: var(--gray);
+  font-weight: 400;
+  margin: 10px 0 12px;
 }
 
 @media (max-width: 1000px) {

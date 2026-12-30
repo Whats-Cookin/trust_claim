@@ -42,7 +42,12 @@ const write = (name: string, value: unknown): boolean => {
   }
 }
 
-/** In the address of a link's own page the first time it opens. */
+/** The link to send: it opens the page where the other person writes, for whoever opens it. */
+export const linkToSend = (view: string, token: string) => `/${view}/${token}`
+/** The asker's own page, with their answers. Without their key it opens the link to send. */
+export const ownPage = (view: string, token: string) => `${linkToSend(view, token)}/mine`
+
+/** In the address of the asker's page the first time it opens. */
 export const JUST_MADE = 'new'
 
 const ASKED = 'lt_asked'
@@ -64,10 +69,11 @@ export const alsoAsked = (view: string, token: string): Asked[] =>
   read<Asked[]>(ASKED, []).filter(a => a.view === view && a.token !== token)
 export const signedOn = (token: string): Signed | undefined => read<Signed[]>(SIGNED, []).find(s => s.token === token)
 
+const keyInAddress = (): string | undefined => window.location.hash.slice(1).match(/^[\w-]{20,64}$/)?.[0]
 /** The key in the address, taken out of it once this device has kept it. */
 const keyFromAddress = (keep: (key: string) => boolean): string | undefined => {
-  const key = window.location.hash.slice(1)
-  if (!/^[\w-]{20,64}$/.test(key)) return undefined
+  const key = keyInAddress()
+  if (!key) return undefined
   if (keep(key)) window.history.replaceState(null, '', window.location.pathname + window.location.search)
   return key
 }
@@ -85,6 +91,11 @@ export const askerKey = (page: {
     read<Asked[]>(ASKED, []).find(a => a.token === token)?.key
   )
 }
+
+/** The asker's page used to be at the address of the link, with its key: those links still open it. */
+export const isOldOwnPage = (): boolean => !!keyInAddress()
+/** This device asked with this link. */
+export const isAsker = (token: string): boolean => read<Asked[]>(ASKED, []).some(a => a.token === token)
 
 export const signerKey = (id: number): string | undefined => {
   const kept = read<Signed[]>(SIGNED, [])
