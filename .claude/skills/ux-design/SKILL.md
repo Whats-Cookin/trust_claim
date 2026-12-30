@@ -87,4 +87,13 @@ anonymous, cold, on a phone and on a wide monitor — before code and again befo
 deploy. Give it the real API response shape, because half the defects are fields
 the API never returns rendering as empty strings ("Created by: , September 27").
 
+Two people use a request: the one who asks and the one who answers. Walk both, and the handoff:
+
+- Copy the link and open it in the asker's own browser, then in one that has never seen the site. Both open the
+  page where the other person writes. The asker's own page has another address.
+- One link on the asker's page is the one to send. It stays on top after answers come in: a business sends it to
+  every customer.
+- `python scripts/walk-request-path.py` does this for each view, on a phone and a computer. Run it, then have
+  subagents use the pages as the personas, told nothing about the project.
+
 Then prove it with the `verify-live` skill. Deployed means `cp -r dist/*` ran.
