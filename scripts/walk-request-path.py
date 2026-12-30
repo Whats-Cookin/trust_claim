@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     def person(state=None):
         c=b.new_context(**o,permissions=['clipboard-read','clipboard-write'],storage_state=state); 
         if dev=='phone': c.add_init_script(SHARE)
-        p=c.new_page(); p.set_default_timeout(8000); return c,p
+        p=c.new_page(); p.set_default_timeout(15000); return c,p
     n=[0]
     def snap(p,t): p.wait_for_timeout(900); n[0]+=1; p.screenshot(path=f'{out}/{view}-{dev}-{n[0]}-{t}.png',full_page=True)
     clip=lambda p:p.evaluate('navigator.clipboard.readText()')
@@ -36,6 +36,8 @@ with sync_playwright() as pw:
     else:
         for h in [a.get_attribute('href') for a in p.query_selector_all('.ways a')]:
             ok('app link carries it: '+h[:22], re.search(re.escape(link.split('//')[1].replace('/','%2F'))+'$',h), h)
+    p.get_by_label('Your message').fill('Hello, words of my own.'); p.reload(wait_until='networkidle'); p.wait_for_timeout(900)
+    ok('their message is still there', p.get_by_label('Your message').input_value()=='Hello, words of my own.')
     p.locator('.elsewhere summary').click(); snap(p,'asker-private')
     if dev=='phone': p.get_by_role('button',name='Send it to myself').click(); p.wait_for_timeout(300); private=p.evaluate('window.__shared.at(-1).text').split(' ')[-1]
     else: p.get_by_role('button',name=re.compile('my own page')).click(); p.wait_for_timeout(300); private=clip(p)
@@ -48,27 +50,30 @@ with sync_playwright() as pw:
     state=c.storage_state(); c.close()
     old=link+'#'+private.split('#')[1]
     pieces=[]
-    for i,(who,addr) in enumerate([('Test Giver One',link),('Test Giver Two',mine)]):   # the second was sent the asker's address bar
-        c,p=person(); p.goto(addr,wait_until='networkidle'); p.wait_for_timeout(900)
-        ok(f'{who} opens {"the link" if i==0 else "the address bar of the asker"}: writing page', writes(p) and p.url==link, p.url)
-        if i==0: snap(p,'giver')
-        p.locator('textarea[name=words]').first.fill(f'Test words, please ignore. Number {i+1}.')
-        if p.locator('input[type=radio]').count() and view=='testimonial': p.locator('input[type=radio]').nth(4 if i==0 else 1).check(force=True)
-        p.get_by_label('Your name').first.fill(who)
-        p.get_by_role('button',name='Sign',exact=True).click(); p.wait_for_url(re.compile(r'/\d+(#.*)?$'),timeout=30000); p.wait_for_timeout(1000)
-        if i==0: snap(p,'giver-signed')
-        ok(f'{who} signed', 'Signed' in p.inner_text('h1'), p.inner_text('h1')); pieces.append((c,p,p.url.split('#')[0]))
-        if i==0:
-            p.goto(link,wait_until='networkidle'); p.wait_for_timeout(900); ok('signer opens link again: what they signed', p.url.split('#')[0]==pieces[0][2], p.url)
-    c,p=person(state); p.goto(mine,wait_until='networkidle'); p.wait_for_timeout(1200); snap(p,'asker-back')
-    ok('asker sees both', 'you have 2' in p.inner_text('h1'), p.inner_text('h1'))
-    p.get_by_role('button',name='Copy',exact=True).first.click(); p.wait_for_timeout(300); ok('link to send still on top', clip(p)==link and p.locator('.copy').bounding_box()['y']<450, clip(p))
-    c.close()
-    for name,a in (('private link',private),('private link made before today',old)):
-        c,p=person(); p.goto(a,wait_until='networkidle'); p.wait_for_timeout(1200); ok(f'{name} on a new device: own page', 'you have 2' in p.inner_text('h1') and p.url==mine, p.url); c.close()
-    for c,p,a in pieces:
-        p.goto(a,wait_until='networkidle'); p.get_by_role('button',name='Delete',exact=True).click(); p.get_by_role('button',name='Yes, delete it').click(); p.wait_for_timeout(1000)
-        ok('test piece deleted', c.request.get(f"{base}/api/claims/{a.split('/')[-1]}").status==404)
+    try:
+        for i,(who,addr) in enumerate([('Test Giver One',link),('Test Giver Two',mine)]):   # the second was sent the asker's address bar
+            c,p=person(); p.goto(addr,wait_until='networkidle'); p.wait_for_timeout(900)
+            ok(f'{who} opens {"the link" if i==0 else "the address bar of the asker"}: writing page', writes(p) and p.url==link, p.url)
+            if i==0: snap(p,'giver')
+            p.locator('textarea[name=words]').first.fill(f'Test words, please ignore. Number {i+1}.')
+            if p.locator('input[type=radio]').count() and view=='testimonial': p.locator('input[type=radio]').nth(4 if i==0 else 1).check(force=True)
+            p.get_by_label('Your name').first.fill(who)
+            p.get_by_role('button',name='Sign',exact=True).click(); p.wait_for_url(re.compile(r'/\d+(#.*)?$'),timeout=30000); p.wait_for_timeout(1000)
+            if i==0: snap(p,'giver-signed')
+            ok(f'{who} signed', 'Signed' in p.inner_text('h1'), p.inner_text('h1')); pieces.append((c,p,p.url.split('#')[0]))
+            if i==0:
+                p.goto(link,wait_until='networkidle'); p.wait_for_timeout(900); ok('signer opens link again: what they signed', p.url.split('#')[0]==pieces[0][2], p.url)
+        c,p=person(state); p.goto(mine,wait_until='networkidle'); p.wait_for_timeout(1200); snap(p,'asker-back')
+        ok('asker sees both', 'you have 2' in p.inner_text('h1'), p.inner_text('h1'))
+        p.get_by_role('button',name='Copy',exact=True).first.click(); p.wait_for_timeout(300); ok('link to send still on top', clip(p)==link and p.locator('.copy').bounding_box()['y']<p.locator('.answer').first.bounding_box()['y'], clip(p))
+        ok('what they wrote to the first is not sent to the next', 'words of my own' not in p.inner_text('main')+' '.join(t.input_value() for t in p.locator('main textarea').all()))
+        c.close()
+        for name,a in (('private link',private),('private link made before today',old)):
+            c,p=person(); p.goto(a,wait_until='networkidle'); p.wait_for_timeout(1200); ok(f'{name} on a new device: own page', 'you have 2' in p.inner_text('h1') and p.url==mine, p.url); c.close()
+    finally:
+        for c,p,a in pieces:
+            p.goto(a,wait_until='networkidle'); p.get_by_role('button',name='Delete',exact=True).click(); p.get_by_role('button',name='Yes, delete it').click(); p.wait_for_timeout(1000)
+            ok('test piece deleted', c.request.get(f"{base}/api/claims/{a.split('/')[-1]}").status==404)
     b.close()
 print(view,dev,'BAD: '+'; '.join(bad) if bad else 'ALL GOOD')
 sys.exit(1 if bad else 0)

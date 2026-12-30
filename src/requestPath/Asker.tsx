@@ -1,5 +1,5 @@
 // For the person who asked: their link to send, and the answers as they come in.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { answersFor, changeAsker, problemOf, putDocument, removeDocument, takeDown } from './api'
 import { PutUp } from './AsPer'
 import { Icon } from './icons'
@@ -20,14 +20,20 @@ interface SendBoxProps {
   link: string
   /** A letter to sign goes with it. */
   withFile: boolean
-  /** Someone has answered: the link and the ways to send it, with our words and not what they wrote to that person. */
+  /** How many have answered. */
+  answers: number
+  /** The link and the ways to send it, without the message. */
   brief: boolean
 }
 
-const SendBox = ({ view, token, name, link, withFile, brief }: SendBoxProps) => {
-  const [typed, setTyped] = useState(() => messageFor(token))
+const SendBox = ({ view, token, name, link, withFile, answers, brief }: SendBoxProps) => {
+  const [typed, setTyped] = useState(() => messageFor(token, answers))
   const [handedOver, setHandedOver] = useState(false)
-  const message = (brief ? undefined : typed) ?? ((withFile && view.words.messageWithFile) || view.words.message)
+  const box = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (document.activeElement !== box.current) setTyped(messageFor(token, answers))
+  }, [token, answers])
+  const message = typed ?? ((withFile && view.words.messageWithFile) || view.words.message)
   const whole = `${message.trim()}\n${link}`.trim()
   const shown = link.replace(/^https?:\/\//, '')
   const subject = view.words.subject.replace('{name}', () => name)
@@ -35,12 +41,13 @@ const SendBox = ({ view, token, name, link, withFile, brief }: SendBoxProps) => 
     <label>
       Your message
       <textarea
+        ref={box}
         className='input'
         rows={onPhone() ? 4 : 2}
         value={message}
         onChange={e => {
           setTyped(e.target.value)
-          keepAsker(token, { message: e.target.value })
+          keepAsker(token, { message: { text: e.target.value, answers } })
         }}
       />
     </label>
@@ -59,7 +66,10 @@ const SendBox = ({ view, token, name, link, withFile, brief }: SendBoxProps) => 
         <button
           type='button'
           className='button'
-          onClick={() => share({ text: whole }).then(done => done && setHandedOver(true))}
+          onClick={() => {
+            box.current?.blur()
+            share({ text: whole }).then(done => done && setHandedOver(true))
+          }}
         >
           <Icon name='send' />
           {handedOver ? 'Send again' : 'Send'}
@@ -216,7 +226,9 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
           name={name}
           link={link}
           withFile={file.there?.kind === 'pdf'}
-          brief={count > 0 && !waiting}
+          answers={count}
+          // A person asks each one in their own words; a business asks every customer the same way.
+          brief={view.about === 'ORGANIZATION' && count > 0}
         />
         <p className='note'>
           <a className='as-link' href={linkToSend(view.route, token)}>
@@ -251,7 +263,7 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         {count ? (
           <a href={`/${view.route}?new`}>
             <Icon name='plus' />
-            Make another link
+            Make a link under another name
           </a>
         ) : (
           <button type='button' onClick={() => setChanging(true)}>

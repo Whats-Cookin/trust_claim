@@ -81,7 +81,7 @@ const Tools = ({ piece }: { piece: Piece }) => {
           </button>
         )}
         <CopyButton text={piece.address} className='' icon='link'>
-          Copy link
+          Copy its link
         </CopyButton>
       </div>
       {website && (

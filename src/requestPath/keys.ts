@@ -10,8 +10,8 @@ export interface Asked {
   key: string
   name: string
   link: string
-  /** What they wrote to go with the link. */
-  message?: string
+  /** What they wrote to go with the link, and how many had answered then. */
+  message?: { text: string; answers: number }
 }
 export interface Signed {
   id: number
@@ -60,8 +60,11 @@ export const askedOn = (view: string): Asked | undefined => read<Asked[]>(ASKED,
 /** The request this device made for the person at this link. */
 export const askedFor = (view: string, link: string): Asked | undefined =>
   read<Asked[]>(ASKED, []).find(a => a.view === view && a.link === link)
-export const messageFor = (token: string): string | undefined =>
-  read<Asked[]>(ASKED, []).find(a => a.token === token)?.message
+/** What they wrote to whoever is next. Once that person has answered, it is not for the one after. */
+export const messageFor = (token: string, answers: number): string | undefined => {
+  const message = read<Asked[]>(ASKED, []).find(a => a.token === token)?.message
+  return message?.answers === answers ? message.text : undefined
+}
 /** Their name, link or message, changed. */
 export const keepAsker = (token: string, asker: Partial<Pick<Asked, 'name' | 'link' | 'message'>>) =>
   write(
