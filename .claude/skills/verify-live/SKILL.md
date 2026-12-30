@@ -102,6 +102,11 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST https://live.linkedtrust.us/aut
 
 Never POST a signup to live to "see if it works".
 
+## Prove the request pages work for both people
+
+/endorsement, /testimonial, /testimonial-nonprofit and /letter: `scripts/walk-request-path.py`, usage in its first
+lines. It asks, opens every link the page offers as each person, signs, comes back, and deletes what it signed.
+
 ## Client-side failures the server can't show you
 
 When the API is provably fine and the browser still fails, read the client path:
