@@ -357,6 +357,9 @@ body {
 .rq .copy.light > span {
   padding: 9px 13px;
   font-size: 13.5px;
+  /* All of it, so they see which link it is. */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .rq .copy.light .as-link {
   display: flex;
@@ -878,6 +881,8 @@ body {
   .rq .copy > span {
     font-size: 14.5px;
     padding: 14px 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .rq .copy .button {
     padding: 14px;

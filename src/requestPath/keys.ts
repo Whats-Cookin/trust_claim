@@ -10,6 +10,8 @@ export interface Asked {
   key: string
   name: string
   link: string
+  /** What they wrote to go with the link. */
+  message?: string
 }
 export interface Signed {
   id: number
@@ -58,8 +60,10 @@ export const askedOn = (view: string): Asked | undefined => read<Asked[]>(ASKED,
 /** The request this device made for the person at this link. */
 export const askedFor = (view: string, link: string): Asked | undefined =>
   read<Asked[]>(ASKED, []).find(a => a.view === view && a.link === link)
-/** Their name or link, changed. */
-export const keepAsker = (token: string, asker: { name: string; link: string }) =>
+export const messageFor = (token: string): string | undefined =>
+  read<Asked[]>(ASKED, []).find(a => a.token === token)?.message
+/** Their name, link or message, changed. */
+export const keepAsker = (token: string, asker: Partial<Pick<Asked, 'name' | 'link' | 'message'>>) =>
   write(
     ASKED,
     read<Asked[]>(ASKED, []).map(a => (a.token === token ? { ...a, ...asker } : a))
@@ -85,10 +89,14 @@ export const askerKey = (page: {
   link: string
 }): string | undefined => {
   const { token, name, link, view } = page
-  const others = () => read<Asked[]>(ASKED, []).filter(a => a.token !== token)
+  const kept = read<Asked[]>(ASKED, [])
   return (
-    keyFromAddress(key => write(ASKED, [{ view: view.route, token, key, name, link }, ...others()])) ??
-    read<Asked[]>(ASKED, []).find(a => a.token === token)?.key
+    keyFromAddress(key =>
+      write(ASKED, [
+        { ...kept.find(a => a.token === token), view: view.route, token, key, name, link },
+        ...kept.filter(a => a.token !== token)
+      ])
+    ) ?? kept.find(a => a.token === token)?.key
   )
 }
 

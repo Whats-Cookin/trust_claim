@@ -163,6 +163,7 @@ const Write = ({ page }: { page: RequestPage }) => {
             </button>
           )}
         </AnswerBoxes>
+        {!view.letter && isPublic}
         <button className='button' disabled={sending !== 'no'}>
           {sending === 'no' ? (
             <>
@@ -176,7 +177,6 @@ const Write = ({ page }: { page: RequestPage }) => {
           )}
         </button>
       </form>
-      {!view.letter && isPublic}
     </main>
   )
 }

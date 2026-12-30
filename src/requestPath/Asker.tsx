@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { answersFor, changeAsker, problemOf, putDocument, removeDocument, takeDown } from './api'
 import { PutUp } from './AsPer'
 import { Icon } from './icons'
-import { alsoAsked, JUST_MADE, keepAsker, linkToSend, ownPage } from './keys'
+import { alsoAsked, JUST_MADE, keepAsker, linkToSend, messageFor, ownPage } from './keys'
 import LetterFile, { problemWithFile } from './LetterFile'
 import NameAndLink from './NameAndLink'
 import { PieceView, short } from './PieceView'
@@ -15,24 +15,34 @@ const LOOK_AGAIN_MS = 20000
 
 interface SendBoxProps {
   view: View
+  token: string
   name: string
   link: string
   /** A letter to sign goes with it. */
   withFile: boolean
-  /** They have sent it before: the link and the ways to send it, without the message to write. */
+  /** Someone has answered: the link and the ways to send it, with our words and not what they wrote to that person. */
   brief: boolean
 }
 
-const SendBox = ({ view, name, link, withFile, brief }: SendBoxProps) => {
-  const [typed, setMessage] = useState<string>()
-  const message = typed ?? ((withFile && view.words.messageWithFile) || view.words.message)
+const SendBox = ({ view, token, name, link, withFile, brief }: SendBoxProps) => {
+  const [typed, setTyped] = useState(() => messageFor(token))
+  const [handedOver, setHandedOver] = useState(false)
+  const message = (brief ? undefined : typed) ?? ((withFile && view.words.messageWithFile) || view.words.message)
   const whole = `${message.trim()}\n${link}`.trim()
   const shown = link.replace(/^https?:\/\//, '')
   const subject = view.words.subject.replace('{name}', () => name)
   const words = !brief && (
     <label>
       Your message
-      <textarea className='input' rows={onPhone() ? 4 : 2} value={message} onChange={e => setMessage(e.target.value)} />
+      <textarea
+        className='input'
+        rows={onPhone() ? 4 : 2}
+        value={message}
+        onChange={e => {
+          setTyped(e.target.value)
+          keepAsker(token, { message: e.target.value })
+        }}
+      />
     </label>
   )
   // The phone's share sheet has every way to send; the page offers that one.
@@ -46,9 +56,13 @@ const SendBox = ({ view, name, link, withFile, brief }: SendBoxProps) => {
             Copy
           </CopyButton>
         </div>
-        <button type='button' className='button' onClick={() => share({ text: whole })}>
+        <button
+          type='button'
+          className='button'
+          onClick={() => share({ text: whole }).then(done => done && setHandedOver(true))}
+        >
           <Icon name='send' />
-          Send
+          {handedOver ? 'Send again' : 'Send'}
         </button>
       </div>
     )
@@ -136,10 +150,12 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
   if (!answers) return <main className='middle' aria-busy='true' />
   const mine = `${window.location.origin}${ownPage(view.route, token)}#${accessKey}`
   const count = answers.length
+  // Their own link, by the name its box has: the link they send stays the same.
+  const change = view.about === 'PERSON' ? 'Change your name or the link to you' : 'Change the name or website'
   if (changing && !count) {
     return (
       <main className='middle'>
-        <h1 className='heading'>Change the name or link</h1>
+        <h1 className='heading'>{change}</h1>
         <NameAndLink
           view={view}
           start={asker}
@@ -196,6 +212,7 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         {file.there?.kind === 'pdf' && !count && <PutUp view={view} token={token} accessKey={accessKey} />}
         <SendBox
           view={view}
+          token={token}
           name={name}
           link={link}
           withFile={file.there?.kind === 'pdf'}
@@ -209,7 +226,8 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         </p>
         {!count && (
           <p className='note'>
-            Their {words.one} shows up on this page{view.letter ? ', and is public.' : '.'}
+            {words.many[0].toUpperCase() + words.many.slice(1)} show up on this page
+            {view.letter ? ', and are public.' : '.'}
           </p>
         )}
       </div>
@@ -238,7 +256,7 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         ) : (
           <button type='button' onClick={() => setChanging(true)}>
             <Icon name='user' />
-            Change the name or link
+            {change}
           </button>
         )}
         {others.map(other => (
