@@ -172,15 +172,6 @@ const Write = ({ page }: { page: RequestPage }) => {
           )}
         </AnswerBoxes>
         {!view.letter && isPublic}
-        <SignAs
-          account={account}
-          returnTo={window.location.pathname + window.location.search}
-          onChange={withAccount => {
-            const { name: known } = getIdentityHints()
-            setAccount(withAccount ? sessionAccount() : null)
-            if (withAccount && known) setSaid(have => (have.name ? have : { ...have, name: known }))
-          }}
-        />
         <button className='button' disabled={sending !== 'no'}>
           {sending === 'no' ? (
             <>
@@ -193,6 +184,15 @@ const Write = ({ page }: { page: RequestPage }) => {
             'Waiting for your video'
           )}
         </button>
+        <SignAs
+          account={account}
+          returnTo={window.location.pathname + window.location.search}
+          onChange={withAccount => {
+            const { name: known } = getIdentityHints()
+            setAccount(withAccount ? sessionAccount() : null)
+            if (withAccount && known) setSaid(have => (have.name ? have : { ...have, name: known }))
+          }}
+        />
       </form>
     </main>
   )

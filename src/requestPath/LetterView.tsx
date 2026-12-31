@@ -1,5 +1,4 @@
 // A finished letter. Written here, it reads as text at any size; a PDF shows its pages.
-import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { AsPer } from './AsPer'
 import { Picture, SignerFacts } from './PieceView'
@@ -11,20 +10,6 @@ export const Script = ({ name }: { name: string }) => (
     {name}
   </span>
 )
-
-// As many times wider than high as makes it a whole letterhead (trust_claim_backend src/lib/letter/files.ts).
-const BANNER = 4
-/** Whether a picture is a logo, or a whole letterhead to show across the page. */
-export const useBanner = (src: string | null): boolean => {
-  const [banner, setBanner] = useState(false)
-  useEffect(() => {
-    if (!src) return setBanner(false)
-    const picture = new Image()
-    picture.onload = () => setBanner(picture.naturalWidth / picture.naturalHeight >= BANNER)
-    picture.src = src
-  }, [src])
-  return banner
-}
 
 export const Pages = ({ pages, href }: { pages: Letter['pages']; href?: string }) => (
   <div className='letter-pages'>
@@ -43,15 +28,13 @@ export const Pages = ({ pages, href }: { pages: Letter['pages']; href?: string }
 
 const SheetView = ({ piece, letter, sheet }: { piece: Piece; letter: Letter; sheet: Sheet }) => {
   const contact = [sheet.place, sheet.web, sheet.mail].filter(Boolean)
-  const banner = useBanner(sheet.logo)
   return (
     <div className='letter'>
       <div className='sheet'>
-        {banner && <img className='banner' src={sheet.logo as string} alt='' />}
         <div className='head'>
           <div className='org'>
-            {sheet.logo && !banner && <img src={sheet.logo} alt='' />}
-            <strong dir='auto'>{sheet.org || (banner ? '' : piece.name)}</strong>
+            {sheet.logo && <img src={sheet.logo} alt='' />}
+            <strong dir='auto'>{sheet.org || piece.name}</strong>
           </div>
           {contact.length > 0 && (
             <div className='contact'>

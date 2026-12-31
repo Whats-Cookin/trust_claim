@@ -6,7 +6,7 @@ import { Problem } from './AnswerBoxes'
 import type { Letterhead, Problems, Said } from './api'
 import { Icon } from './icons'
 import { blankLeft, splitDraft } from './letterDraft'
-import { Pages, Script, useBanner } from './LetterView'
+import { Pages, Script } from './LetterView'
 import Pad from './Pad'
 import type { RequestDocument } from './types'
 
@@ -149,7 +149,6 @@ const PdfToSign = (props: BoxesProps & { document: RequestDocument & { kind: 'pd
 const SheetToWrite = ({ said, problems, onChange, heading, when }: BoxesProps & { heading: string; when: string }) => {
   const letter = said.letter as Letterhead
   const [badLogo, setBadLogo] = useState(false)
-  const banner = useBanner(letter.logo)
   const set = (part: Partial<Letterhead>) => onChange({ letter: { ...letter, ...part } })
   const line = (key: Exclude<keyof Letterhead, 'logo'>, label: string, extra: object = {}) => (
     <input
@@ -178,24 +177,18 @@ const SheetToWrite = ({ said, problems, onChange, heading, when }: BoxesProps & 
     <div className='letter writing'>
       <div className='sheet'>
         <p className='optional'>Letterhead (optional)</p>
-        <div className={banner ? 'head under-banner' : 'head'}>
+        <div className='head'>
           <div className='org'>
-            <label className={banner ? 'logo wide' : 'logo'}>
+            <label className='logo'>
               {letter.logo ? (
-                <img src={letter.logo} alt='Your logo or letterhead' />
+                <img src={letter.logo} alt='Your logo' />
               ) : (
                 <span>
                   <Icon name='image' />
-                  Logo or letterhead
+                  Logo
                 </span>
               )}
-              <input
-                className='unseen'
-                type='file'
-                accept='image/*'
-                aria-label='Logo or letterhead'
-                onChange={chooseLogo}
-              />
+              <input className='unseen' type='file' accept='image/*' aria-label='Logo' onChange={chooseLogo} />
             </label>
             <textarea
               className='line'

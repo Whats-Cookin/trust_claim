@@ -209,30 +209,6 @@ body {
   height: 24px;
 }
 
-/* Who starts it */
-.rq .either {
-  display: inline-flex;
-  max-width: 470px;
-  margin-top: 22px;
-  border: 1.5px solid var(--line);
-  border-radius: 4px;
-  background: #fff;
-  overflow: hidden;
-}
-.rq .either label {
-  position: relative;
-  padding: 11px 18px;
-  cursor: pointer;
-}
-.rq .either .on {
-  background: var(--tile);
-  color: var(--link);
-}
-.rq .either label:focus-within {
-  outline: 3px solid #00b2e5;
-  outline-offset: -3px;
-}
-
 /* Forms */
 .rq .form {
   display: grid;
@@ -452,9 +428,6 @@ body {
 }
 .rq .note .icon {
   color: var(--blue);
-}
-.rq .note.public {
-  margin: 0 0 18px;
 }
 .rq .form > .note {
   margin-top: 0;
@@ -832,8 +805,18 @@ body {
 .rq .embed linked-badge {
   min-height: 180px;
 }
-.rq .sign-as .choices {
-  margin-bottom: 4px;
+.rq .sign-as p {
+  color: var(--gray);
+  font-size: 13px;
+  text-align: center;
+}
+.rq .sign-as p button {
+  color: inherit;
+  font-size: inherit;
+  margin-left: 6px;
+  padding: 6px 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .rq .bluesky-name {
   margin-top: 12px;

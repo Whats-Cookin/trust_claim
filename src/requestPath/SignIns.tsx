@@ -2,7 +2,7 @@
 // every place that offers them offers the same ones.
 import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
-import { checkAuth, getIdentityHints, signedInVia } from '../utils/authUtils'
+import { checkAuth, signedInVia } from '../utils/authUtils'
 import { Problem } from './AnswerBoxes'
 import { problemOf } from './api'
 import { Icon } from './icons'
@@ -23,10 +23,9 @@ export const hasSession = (provider: Provider) => signedInVia() === PROVIDER[pro
 export const sessionAccount = (): string | null => {
   if (!checkAuth()) return null
   const via = signedInVia()
-  const { name } = getIdentityHints()
   if (via === PROVIDER.Wallet) return 'your wallet'
   const of = via === PROVIDER.Google ? 'Google' : via === PROVIDER.Bluesky ? 'Bluesky' : 'LinkedTrust'
-  return `your ${of} account${name ? `, ${name}` : ''}`
+  return `your ${of} account`
 }
 
 /** Their Bluesky name, and off to Bluesky. Not a form: it stands inside others. */
@@ -161,7 +160,7 @@ export const SignIns = ({ without = [], busy, returnTo, onSignedIn, before, afte
   )
 }
 
-/** Before they sign: what goes with their name, and the other ways. */
+/** Under the Sign button, quiet: what goes with their name. Nobody has to read or press it. */
 export const SignAs = ({
   account,
   returnTo,
@@ -179,11 +178,10 @@ export const SignAs = ({
   }
   return (
     <div className='sign-as'>
-      <p className='note'>
-        <Icon name='user' />
-        {account ? `Signed with ${account}` : 'Signed with your name only'}
-        <button type='button' className='as-link' aria-expanded={open} onClick={() => setOpen(is => !is)}>
-          {account ? 'Change' : 'Add an account'}
+      <p>
+        {account ? `Signed with ${account}` : 'Signed with your name'}
+        <button type='button' aria-expanded={open} onClick={() => setOpen(is => !is)}>
+          {account ? 'change' : 'use an account'}
         </button>
       </p>
       {open && (

@@ -34,24 +34,6 @@
   max-width: 11em;
   object-fit: contain;
 }
-.rq .sheet .banner {
-  display: block;
-  width: 100%;
-  margin-bottom: 1em;
-}
-.rq .writing .under-banner,
-.rq .writing .under-banner .org {
-  flex-wrap: wrap;
-}
-.rq .writing .under-banner .org,
-.rq .writing .logo.wide {
-  flex: 0 0 100%;
-}
-.rq .sheet .logo.wide img {
-  width: 100%;
-  height: auto;
-  max-width: none;
-}
 .rq .sheet .org strong {
   font-size: 1.6em;
   line-height: 1.15;

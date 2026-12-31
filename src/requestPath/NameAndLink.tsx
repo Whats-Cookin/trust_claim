@@ -8,8 +8,6 @@ import type { View } from './types'
 
 interface NameAndLinkProps {
   view: View
-  /** Someone else's name and link: a letter's author says who it is for. */
-  about?: { name: string; link: string; linkHint: string; linkWrong: string }
   start?: { name: string; link: string }
   button: string
   className?: string
@@ -19,8 +17,8 @@ interface NameAndLinkProps {
   extra?: ReactNode
 }
 
-const NameAndLink = ({ view, about, start, button, className = 'form', onSend, children, extra }: NameAndLinkProps) => {
-  const words = about ?? view.words
+const NameAndLink = ({ view, start, button, className = 'form', onSend, children, extra }: NameAndLinkProps) => {
+  const { words } = view
   const [busy, setBusy] = useState(false)
   const [problems, setProblems] = useState<Problems>({})
   const form = useRef<HTMLFormElement>(null)
@@ -64,12 +62,12 @@ const NameAndLink = ({ view, about, start, button, className = 'form', onSend, c
   return (
     <form className={className} ref={form} onSubmit={submit} noValidate>
       {box('name', words.name, {
-        autoComplete: about ? 'off' : view.about === 'ORGANIZATION' ? 'organization' : 'name',
+        autoComplete: view.about === 'ORGANIZATION' ? 'organization' : 'name',
         autoCapitalize: 'words',
         enterKeyHint: 'next'
       })}
       {box('link', words.link, {
-        autoComplete: about ? 'off' : 'url',
+        autoComplete: 'url',
         inputMode: 'url',
         autoCapitalize: 'none',
         autoCorrect: 'off',
