@@ -11,15 +11,13 @@ run in this session, quoted.
 ## Build and deploy
 
 ```bash
-cd /data/trust_claim
-./node_modules/.bin/tsc --noEmit        # type errors first, before a 50s build
-yarn build                              # ✓ built in ~32s
-cp -r dist/* /var/www/trust_claim/       # THIS is what makes it live
+./node_modules/.bin/tsc --noEmit && yarn lint && npx vitest run   # what GitHub checks
+git push origin HEAD:main                                         # THIS is what makes it live
+tail /data/deploy/deploy.log                                      # "live: backend …, frontend …"
 ```
 
-`yarn build` alone changes nothing on the site. Until the `cp` runs, the user is
-looking at the old bundle — the single most common cause of "why is it still the
-old page". Confirm what is deployed:
+The server deploys `main` when its checks pass, a few minutes after the push. Until the log says so, the user is
+looking at the old bundle. Confirm what is deployed:
 
 ```bash
 ls -la /var/www/trust_claim/index.html                       # deploy timestamp
@@ -126,4 +124,4 @@ signed in, and the exact on-screen error. Do not guess the failure mode.
 
 State what the command showed, including line references
 (`src/components/EndorseRequest/index.tsx:212`). If something was not tested,
-say so plainly. "Deployed" means the `cp` ran.
+say so plainly. "Deployed" means `deploy.log` says `live:` with your commit.

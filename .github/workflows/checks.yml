@@ -1,0 +1,24 @@
+# main is what live.linkedtrust.us runs. The server deploys a commit on main once this passes:
+# scripts/deploy-live.sh in trust_claim_backend.
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn build
+      - run: npx vitest run

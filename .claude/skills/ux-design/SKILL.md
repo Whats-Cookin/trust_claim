@@ -96,4 +96,4 @@ Two people use a request: the one who asks and the one who answers. Walk both, a
 - `python scripts/walk-request-path.py` does this for each view, on a phone and a computer. Run it, then have
   subagents use the pages as the personas, told nothing about the project.
 
-Then prove it with the `verify-live` skill. Deployed means `cp -r dist/*` ran.
+Then prove it with the `verify-live` skill. Deployed means `deploy.log` says `live:` with your commit.

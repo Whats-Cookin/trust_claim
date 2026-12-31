@@ -101,17 +101,9 @@ All API calls go through `axiosInstance/index.ts` which handles auth headers.
 
 ## Deployment
 
-Production deployment to `dev.linkedtrust.us`:
-```bash
-ssh -i [key] ubuntu@68.183.144.184
-nvm use 20
-cd /data/trust_claim
-git pull
-yarn && yarn build
-cp -r dist/* /var/www/trust_claim/
-```
-
-Jenkins CI/CD configured for develop branch at http://68.183.144.184:8080/job/Trustclaim_frontend/
+live.linkedtrust.us runs `main` and deploys itself: push to `main`, and once `.github/workflows/checks.yml` passes the
+server builds and swaps it in, with the backend's `main` (`scripts/deploy-live.sh` in `trust_claim_backend`). Don't copy
+to `/var/www/trust_claim` by hand.
 
 ## ATProto Integration
 

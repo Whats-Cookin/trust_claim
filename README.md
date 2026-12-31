@@ -92,7 +92,7 @@ Service: `tmp-trustclaim-dev-frontend.service` (vite dev on port 3030)
 
 ## Production (VM 508 — live.linkedtrust.us)
 
-CI/CD is not yet set up — deploys are manual.
+Live runs `main`: push to it, and the server deploys it once the checks pass. See the README of `trust_claim_backend`.
 
 ```bash
 ssh ubuntu@10.0.0.158
