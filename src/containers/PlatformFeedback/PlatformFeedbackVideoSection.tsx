@@ -100,59 +100,59 @@ const PlatformFeedbackVideoSection = ({
           </Typography>
         </Box>
       ) : (
-      <Box
-        role='button'
-        tabIndex={0}
-        onClick={toggle}
-        onKeyDown={onKeyDown}
-        aria-label='Add optional video testimonial'
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.5,
-          p: '10px 18px',
-          minHeight: 67,
-          bgcolor: '#F8FAFC',
-          border: '1.6px dashed #CAD5E2',
-          borderRadius: '10px',
-          cursor: 'pointer',
-          outline: 'none',
-          '&:focus-visible': { boxShadow: theme => `0 0 0 2px ${theme.palette.primary.main}` }
-        }}
-      >
         <Box
+          role='button'
+          tabIndex={0}
+          onClick={toggle}
+          onKeyDown={onKeyDown}
+          aria-label='Add optional video testimonial'
           sx={{
-            width: 40,
-            height: 40,
-            borderRadius: '50%',
-            bgcolor: '#E2E8F0',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
+            gap: 1.5,
+            p: '10px 18px',
+            minHeight: 67,
+            bgcolor: '#F8FAFC',
+            border: '1.6px dashed #CAD5E2',
+            borderRadius: '10px',
+            cursor: 'pointer',
+            outline: 'none',
+            '&:focus-visible': { boxShadow: theme => `0 0 0 2px ${theme.palette.primary.main}` }
           }}
         >
-          {videoUrl ? (
-            <Box
-              component='video'
-              src={videoUrl}
-              muted
-              playsInline
-              sx={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }}
-            />
-          ) : (
-            <VideocamIcon sx={{ fontSize: 20, color: neutralColors.gray[600] }} />
-          )}
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+              borderRadius: '50%',
+              bgcolor: '#E2E8F0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}
+          >
+            {videoUrl ? (
+              <Box
+                component='video'
+                src={videoUrl}
+                muted
+                playsInline
+                sx={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }}
+              />
+            ) : (
+              <VideocamIcon sx={{ fontSize: 20, color: neutralColors.gray[600] }} />
+            )}
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontSize: '14px', fontWeight: 500, lineHeight: '20px', color: '#314158' }}>
+              Add video testimonial
+            </Typography>
+            <Typography sx={{ fontSize: '12px', fontWeight: 500, lineHeight: '16px', color: '#62748E' }}>
+              Optional - Record or upload
+            </Typography>
+          </Box>
         </Box>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: '14px', fontWeight: 500, lineHeight: '20px', color: '#314158' }}>
-            Add video testimonial
-          </Typography>
-          <Typography sx={{ fontSize: '12px', fontWeight: 500, lineHeight: '16px', color: '#62748E' }}>
-            Optional - Record or upload
-          </Typography>
-        </Box>
-      </Box>
       )}
 
       <Collapse in={open} timeout='auto' unmountOnExit>

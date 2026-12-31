@@ -151,7 +151,7 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
     <Box
       sx={{
         width: '100%',
-        
+
         bgcolor: theme.palette.pageBackground,
         px: { xs: 2, sm: 3 },
         py: { xs: 3, sm: 5 }
@@ -168,9 +168,7 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
 
         {loading && <CircularProgress size={26} sx={{ display: 'block', mx: 'auto', my: 6 }} />}
 
-        {error && !loading && (
-          <Typography sx={{ color: 'error.main', fontSize: 16 }}>{error}</Typography>
-        )}
+        {error && !loading && <Typography sx={{ color: 'error.main', fontSize: 16 }}>{error}</Typography>}
 
         {!loading && withheld && (
           <>
@@ -192,7 +190,13 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
                     component={file.type === 'video' ? 'video' : 'img'}
                     src={`${file.url.startsWith('/') ? BACKEND_BASE_URL : ''}${file.url}`}
                     {...(file.type === 'video' ? { controls: true, playsInline: true } : { alt: '' })}
-                    sx={{ display: 'block', maxWidth: '100%', maxHeight: file.id === DRAWN_NAME ? 96 : 480, mt: 2, bgcolor: '#fff' }}
+                    sx={{
+                      display: 'block',
+                      maxWidth: '100%',
+                      maxHeight: file.id === DRAWN_NAME ? 96 : 480,
+                      mt: 2,
+                      bgcolor: '#fff'
+                    }}
                   />
                 ))}
               </>
@@ -207,11 +211,7 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
                   '& linked-badge::part(badge)': { maxWidth: 'none' }
                 }}
               >
-                <linked-badge
-                  claim-id={claimId}
-                  theme={isDarkMode ? 'dark' : 'light'}
-                  api-base={BACKEND_BASE_URL}
-                />
+                <linked-badge claim-id={claimId} theme={isDarkMode ? 'dark' : 'light'} api-base={BACKEND_BASE_URL} />
               </Box>
             )}
 
@@ -250,9 +250,7 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
                         {isPrivateNode(v) ? 'Private' : v.replace(/^https?:\/\/(www\.)?/, '')}
                       </Link>
                     ) : (
-                      <Typography sx={{ fontFamily: serif, fontSize: 14.5, wordBreak: 'break-word' }}>
-                        {v}
-                      </Typography>
+                      <Typography sx={{ fontFamily: serif, fontSize: 14.5, wordBreak: 'break-word' }}>{v}</Typography>
                     )}
                   </Box>
                 ))}

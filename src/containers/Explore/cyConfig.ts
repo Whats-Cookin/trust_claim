@@ -241,7 +241,9 @@ const cyConfig = (containerRef: any, theme: Theme, layoutName: string, layoutOpt
                 return `
                 <div class="custom-node-container ${nodeTypeClass} node-private"
                      style="background-color: ${bgColor}; ${
-                  isClaim ? 'width: 140px; height: 70px;' : 'width: 80px; height: 80px; min-height: 80px; border-radius: 50%;'
+                  isClaim
+                    ? 'width: 140px; height: 70px;'
+                    : 'width: 80px; height: 80px; min-height: 80px; border-radius: 50%;'
                 }">
                   <div class="node-label">${data.label}</div>
                 </div>

@@ -61,7 +61,6 @@ const Highlighted = ({ text, term, color }: { text: string; term: string; color:
   )
 }
 
-
 const CLAIM_ROOT_URL = `${BACKEND_BASE_URL}/claims`
 const PAGE_LIMIT = 50
 

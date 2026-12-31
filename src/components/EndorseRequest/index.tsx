@@ -170,7 +170,11 @@ const EndorseRequest: React.FC = () => {
     setError(null)
     setSending(true)
     try {
-      const { isSuccess, message, claimId: newId } = await createClaim(
+      const {
+        isSuccess,
+        message,
+        claimId: newId
+      } = await createClaim(
         {
           subject: subjectUri,
           // The request being answered: lets a signed-out visitor post here.
@@ -265,9 +269,7 @@ const EndorseRequest: React.FC = () => {
     return shell(
       <>
         <Typography sx={{ fontSize: 22, fontWeight: 600, mb: 1 }}>This link isn’t working</Typography>
-        <Typography sx={{ color: muted, fontSize: 16, lineHeight: 1.6 }}>
-          Ask whoever sent it for a new one.
-        </Typography>
+        <Typography sx={{ color: muted, fontSize: 16, lineHeight: 1.6 }}>Ask whoever sent it for a new one.</Typography>
       </>
     )
   }
@@ -283,7 +285,9 @@ const EndorseRequest: React.FC = () => {
         </Typography>
         {statement.trim() && (
           <>
-            <Typography sx={{ color: muted, fontSize: 15, lineHeight: 1.6, mb: 2.5 }}>Here’s what you wrote:</Typography>
+            <Typography sx={{ color: muted, fontSize: 15, lineHeight: 1.6, mb: 2.5 }}>
+              Here’s what you wrote:
+            </Typography>
             <Box sx={{ borderLeft: `3px solid ${rule}`, pl: 2.5 }}>
               <Typography sx={{ fontFamily: serif, fontSize: 16.5, lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
                 {statement}
@@ -353,7 +357,9 @@ const EndorseRequest: React.FC = () => {
       </Typography>
 
       <Typography sx={{ color: muted, fontSize: 16, lineHeight: 1.5, mt: 1, overflowWrap: 'anywhere' }}>
-        {askerName ? `${askerName} is asking people who were there to say what they saw.` : 'Here is what is being endorsed:'}
+        {askerName
+          ? `${askerName} is asking people who were there to say what they saw.`
+          : 'Here is what is being endorsed:'}
       </Typography>
 
       {claimStatement && (

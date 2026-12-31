@@ -58,20 +58,84 @@ const RequestTestimonial: React.FC = () => {
           Make a personal link and send it however you like. They write a few words and send. No sign-in, no account.
         </Typography>
 
-        <TextField value={form.recipientName} onChange={set('recipientName')} fullWidth label='Their first name' placeholder='Sahra' sx={field} />
-        <TextField value={form.recipientProfile} onChange={set('recipientProfile')} fullWidth label='Their profile link (optional)' placeholder='https://www.linkedin.com/in/sahra' sx={field} />
-        <TextField value={form.subjectUri} onChange={set('subjectUri')} fullWidth label='What they’re rating' placeholder='https://yourcompany.com' sx={field} />
-        <TextField value={form.subjectName} onChange={set('subjectName')} fullWidth label='Its name (optional)' placeholder='Your Company' sx={field} />
-        <TextField value={form.workSummary} onChange={set('workSummary')} fullWidth label='What the work was' placeholder='the Q2 data pipeline migration' sx={field} />
-        <TextField value={form.suggestions} onChange={set('suggestions')} fullWidth multiline minRows={2} label='Suggestions for them (optional)' placeholder='Anything you would like them to mention. Your words, shown to them behind a "Not sure what to say?" link.' sx={field} />
+        <TextField
+          value={form.recipientName}
+          onChange={set('recipientName')}
+          fullWidth
+          label='Their first name'
+          placeholder='Sahra'
+          sx={field}
+        />
+        <TextField
+          value={form.recipientProfile}
+          onChange={set('recipientProfile')}
+          fullWidth
+          label='Their profile link (optional)'
+          placeholder='https://www.linkedin.com/in/sahra'
+          sx={field}
+        />
+        <TextField
+          value={form.subjectUri}
+          onChange={set('subjectUri')}
+          fullWidth
+          label='What they’re rating'
+          placeholder='https://yourcompany.com'
+          sx={field}
+        />
+        <TextField
+          value={form.subjectName}
+          onChange={set('subjectName')}
+          fullWidth
+          label='Its name (optional)'
+          placeholder='Your Company'
+          sx={field}
+        />
+        <TextField
+          value={form.workSummary}
+          onChange={set('workSummary')}
+          fullWidth
+          label='What the work was'
+          placeholder='the Q2 data pipeline migration'
+          sx={field}
+        />
+        <TextField
+          value={form.suggestions}
+          onChange={set('suggestions')}
+          fullWidth
+          multiline
+          minRows={2}
+          label='Suggestions for them (optional)'
+          placeholder='Anything you would like them to mention. Your words, shown to them behind a "Not sure what to say?" link.'
+          sx={field}
+        />
         <TextField value={form.aspect} onChange={set('aspect')} select fullWidth label='Aspect (optional)' sx={field}>
           <MenuItem value=''>Let them speak freely</MenuItem>
           {ratingAspectOptions.map(o => (
-            <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>
+            <MenuItem key={o.value} value={o.value}>
+              {o.label}
+            </MenuItem>
           ))}
         </TextField>
-        <TextField value={form.note} onChange={set('note')} fullWidth multiline minRows={3} label='Your note to them' placeholder={`Hi${form.recipientName ? ` ${form.recipientName}` : ''}, it was great working together. Would you mind sharing a few words?`} sx={field} />
-        <TextField value={form.requesterName} onChange={set('requesterName')} fullWidth label='Your name' placeholder='Golda' sx={field} />
+        <TextField
+          value={form.note}
+          onChange={set('note')}
+          fullWidth
+          multiline
+          minRows={3}
+          label='Your note to them'
+          placeholder={`Hi${
+            form.recipientName ? ` ${form.recipientName}` : ''
+          }, it was great working together. Would you mind sharing a few words?`}
+          sx={field}
+        />
+        <TextField
+          value={form.requesterName}
+          onChange={set('requesterName')}
+          fullWidth
+          label='Your name'
+          placeholder='Golda'
+          sx={field}
+        />
 
         {error && <Typography sx={{ color: '#B3261E', fontSize: 14.5, mb: 1.5 }}>{error}</Typography>}
 
@@ -81,7 +145,15 @@ const RequestTestimonial: React.FC = () => {
           fullWidth
           variant='contained'
           disableElevation
-          sx={{ textTransform: 'none', borderRadius: '12px', py: 1.4, fontSize: 16.5, fontWeight: 600, bgcolor: ink, '&:hover': { bgcolor: '#0F1720' } }}
+          sx={{
+            textTransform: 'none',
+            borderRadius: '12px',
+            py: 1.4,
+            fontSize: 16.5,
+            fontWeight: 600,
+            bgcolor: ink,
+            '&:hover': { bgcolor: '#0F1720' }
+          }}
         >
           {busy ? 'Creating…' : 'Create link'}
         </Button>

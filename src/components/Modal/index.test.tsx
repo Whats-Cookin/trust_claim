@@ -29,11 +29,11 @@ describe('Modal component', () => {
   test('renders the claim data in the modal', () => {
     const { getByText } = render(<Modal open={true} setOpen={() => {}} selectedClaim={claimData} />)
 
-    expect(getByText('Claim')).toBeDefined()
-    expect(getByText('Title')).toBeDefined()
+    expect(getByText('Claim Details')).toBeDefined()
+    expect(getByText('Title:')).toBeDefined()
     expect(getByText('Example claim')).toBeDefined()
-    expect(getByText('Category')).toBeDefined()
-    expect(getByText('Value')).toBeDefined()
+    expect(getByText('Category:')).toBeDefined()
+    expect(getByText('Value:')).toBeDefined()
     expect(getByText('123')).toBeDefined()
   })
 

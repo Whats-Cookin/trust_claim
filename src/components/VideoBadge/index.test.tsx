@@ -93,8 +93,8 @@ describe('VideoBadge', () => {
     expect(screen.queryByRole('video')).not.toBeInTheDocument()
   })
 
-  test('shows error for invalid claim URI', async () => {
-    render(<VideoBadge claimUri='invalid-uri' />)
+  test('shows error for a claim URI with no id in it', async () => {
+    render(<VideoBadge claimUri='https://live.linkedtrust.us/claims/' />)
 
     await waitFor(() => {
       expect(screen.getByText(/Invalid claim URI/i)).toBeInTheDocument()

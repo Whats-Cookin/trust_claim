@@ -232,7 +232,9 @@ const TestimonialStable: React.FC = () => {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 3 }}>
           <Box component='img' src={logo} alt='' sx={{ width: 30, height: 30 }} />
-          <Typography sx={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', overflowWrap: 'anywhere' }}>LinkedTrust</Typography>
+          <Typography sx={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', overflowWrap: 'anywhere' }}>
+            LinkedTrust
+          </Typography>
         </Box>
         {children}
       </Box>
@@ -311,7 +313,9 @@ const TestimonialStable: React.FC = () => {
     return shell(
       <>
         <Typography sx={{ fontSize: 34, mb: 1.5 }}>🌟</Typography>
-        <Typography sx={{ fontSize: 24, fontWeight: 600, mb: 1 }}>Sent{you ? `, thank you ${you}` : ', thank you'}.</Typography>
+        <Typography sx={{ fontSize: 24, fontWeight: 600, mb: 1 }}>
+          Sent{you ? `, thank you ${you}` : ', thank you'}.
+        </Typography>
         <Typography sx={{ color: muted, fontSize: 15, lineHeight: 1.6, mb: 2.5 }}>Here’s what you wrote:</Typography>
         <Box sx={{ borderLeft: `3px solid ${rule}`, pl: 2.5 }}>
           <Typography sx={{ fontFamily: serif, fontSize: 16.5, lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
@@ -333,8 +337,8 @@ const TestimonialStable: React.FC = () => {
             </>
           ) : (
             <>
-              To change or remove it, email{' '}
-              <Link href='mailto:support@linkedtrust.us'>support@linkedtrust.us</Link>. No questions asked.
+              To change or remove it, email <Link href='mailto:support@linkedtrust.us'>support@linkedtrust.us</Link>. No
+              questions asked.
             </>
           )}
         </Typography>
@@ -358,8 +362,7 @@ const TestimonialStable: React.FC = () => {
       )}
 
       <Typography sx={{ fontSize: 16, lineHeight: 1.5, mt: 3, mb: 1, overflowWrap: 'anywhere' }}>
-        Could you write a few words about {subject}?
-        {invite.workSummary ? ` They mentioned ${invite.workSummary}.` : ''}
+        Could you write a few words about {subject}?{invite.workSummary ? ` They mentioned ${invite.workSummary}.` : ''}
       </Typography>
 
       <TextField
@@ -383,9 +386,7 @@ const TestimonialStable: React.FC = () => {
       />
 
       <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mt: 2.5 }}>
-        <Typography sx={{ fontSize: 15, color: muted, overflowWrap: 'anywhere' }}>
-          Stars too, if you want:
-        </Typography>
+        <Typography sx={{ fontSize: 15, color: muted, overflowWrap: 'anywhere' }}>Stars too, if you want:</Typography>
         <Rating
           value={stars}
           onChange={(_, v) => setStars(v && v > 0 ? v : null)}
@@ -448,7 +449,6 @@ const TestimonialStable: React.FC = () => {
         />
       </Box>
 
-
       <Box sx={{ mt: 3, pt: 3, borderTop: `1px solid ${rule}`, mb: 2.5 }}>
         {editingName ? (
           <TextField
@@ -485,14 +485,29 @@ const TestimonialStable: React.FC = () => {
               {profile ? ` · ${profile.replace(/^https?:\/\/(www\.)?/, '')}` : ''}
             </Typography>
             <Box sx={{ display: 'flex', gap: 2, mt: 0.5 }}>
-              <Link component='button' type='button' onClick={() => setEditingName(true)} sx={{ fontSize: 13, color: muted }}>
+              <Link
+                component='button'
+                type='button'
+                onClick={() => setEditingName(true)}
+                sx={{ fontSize: 13, color: muted }}
+              >
                 change name
               </Link>
-              <Link component='button' type='button' onClick={() => setEditingProfile(true)} sx={{ fontSize: 13, color: muted }}>
+              <Link
+                component='button'
+                type='button'
+                onClick={() => setEditingProfile(true)}
+                sx={{ fontSize: 13, color: muted }}
+              >
                 {profile ? 'edit link' : 'add a link'}
               </Link>
               {profile && (
-                <Link component='button' type='button' onClick={() => setProfile('')} sx={{ fontSize: 13, color: muted }}>
+                <Link
+                  component='button'
+                  type='button'
+                  onClick={() => setProfile('')}
+                  sx={{ fontSize: 13, color: muted }}
+                >
                   remove link
                 </Link>
               )}
@@ -502,8 +517,8 @@ const TestimonialStable: React.FC = () => {
       </Box>
 
       <Typography sx={{ color: muted, fontSize: 13.5, lineHeight: 1.6, mb: 1.75 }}>
-        This goes up publicly under your name, for {asker} to share. You can have it taken
-        down any time: <Link href='mailto:support@linkedtrust.us'>support@linkedtrust.us</Link>.
+        This goes up publicly under your name, for {asker} to share. You can have it taken down any time:{' '}
+        <Link href='mailto:support@linkedtrust.us'>support@linkedtrust.us</Link>.
       </Typography>
 
       {error && <Typography sx={{ color: '#B3261E', fontSize: 14.5, mb: 1.5 }}>{error}</Typography>}

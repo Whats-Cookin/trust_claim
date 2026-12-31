@@ -209,9 +209,22 @@ const SsoLogin = ({ toggleSnackbar, setSnackbarMessage, setLoading }: ILoginProp
               alignItems: { xs: 'center', md: 'flex-start' }
             }}
           >
-            <Box component='img' src={logo} alt='' sx={{ width: { xs: 32, md: 44 }, height: { xs: 32, md: 44 }, display: 'block' }} />
+            <Box
+              component='img'
+              src={logo}
+              alt=''
+              sx={{ width: { xs: 32, md: 44 }, height: { xs: 32, md: 44 }, display: 'block' }}
+            />
             <Box>
-              <Typography sx={{ fontWeight: 650, fontSize: { xs: '14.5px', md: '15.5px' }, letterSpacing: '-.015em', color: text, mt: { xs: 0, md: '12px' } }}>
+              <Typography
+                sx={{
+                  fontWeight: 650,
+                  fontSize: { xs: '14.5px', md: '15.5px' },
+                  letterSpacing: '-.015em',
+                  color: text,
+                  mt: { xs: 0, md: '12px' }
+                }}
+              >
                 LinkedTrust.us
               </Typography>
               {!isNarrow && (
@@ -223,7 +236,9 @@ const SsoLogin = ({ toggleSnackbar, setSnackbarMessage, setLoading }: ILoginProp
               )}
             </Box>
           </Box>
-          <Typography sx={{ fontSize: '11.5px', color: muted, letterSpacing: '.02em', textAlign: { xs: 'right', md: 'left' } }}>
+          <Typography
+            sx={{ fontSize: '11.5px', color: muted, letterSpacing: '.02em', textAlign: { xs: 'right', md: 'left' } }}
+          >
             Signing you in to {appName}
           </Typography>
         </Box>
@@ -231,11 +246,15 @@ const SsoLogin = ({ toggleSnackbar, setSnackbarMessage, setLoading }: ILoginProp
         {/* sign-in column */}
         <Box sx={{ p: { xs: '24px 22px 22px', md: '32px 34px 28px' } }}>
           {client?.host && (
-            <Typography sx={{ fontSize: '12px', color: muted, letterSpacing: '.03em', textTransform: 'uppercase', mb: '6px' }}>
+            <Typography
+              sx={{ fontSize: '12px', color: muted, letterSpacing: '.03em', textTransform: 'uppercase', mb: '6px' }}
+            >
               {client.host}
             </Typography>
           )}
-          <Typography sx={{ fontSize: { xs: '19px', md: '21px' }, fontWeight: 650, letterSpacing: '-.015em', color: text }}>
+          <Typography
+            sx={{ fontSize: { xs: '19px', md: '21px' }, fontWeight: 650, letterSpacing: '-.015em', color: text }}
+          >
             Continue to {appName}
           </Typography>
           <Typography sx={{ fontSize: '13.5px', color: muted, mb: '22px' }}>Choose how to sign in.</Typography>
@@ -296,7 +315,13 @@ const SsoLogin = ({ toggleSnackbar, setSnackbarMessage, setLoading }: ILoginProp
                 variant='contained'
                 onClick={handleBluesky}
                 disabled={blueskyLoading}
-                sx={{ textTransform: 'none', whiteSpace: 'nowrap', backgroundColor: '#0085ff', borderRadius: '10px', '&:hover': { backgroundColor: '#0066cc' } }}
+                sx={{
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                  backgroundColor: '#0085ff',
+                  borderRadius: '10px',
+                  '&:hover': { backgroundColor: '#0066cc' }
+                }}
               >
                 {blueskyLoading ? 'Connecting…' : 'Go'}
               </Button>

@@ -1,6 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Link, Rating, Typography, useTheme } from '@mui/material'
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Link,
+  Rating,
+  Typography,
+  useTheme
+} from '@mui/material'
 import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import * as api from '../../api'
 import { checkAuth } from '../../utils/authUtils'

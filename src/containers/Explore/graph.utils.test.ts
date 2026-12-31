@@ -597,8 +597,22 @@ describe('graph.utils deduplication', () => {
 })
 
 describe('private claims and nodes', () => {
-  const place = { id: 'claim-500000001', name: 'Private', nodeUri: 'https://example.com/claims/500000001', entType: 'CLAIM', claimId: 500000001, exposure: 'PRIVATE' }
-  const edge = { id: 'claim-500000001-1', startNodeId: place.id, endNodeId: 1, label: '', exposure: 'PRIVATE', startNode: place }
+  const place = {
+    id: 'claim-500000001',
+    name: 'Private',
+    nodeUri: 'https://example.com/claims/500000001',
+    entType: 'CLAIM',
+    claimId: 500000001,
+    exposure: 'PRIVATE'
+  }
+  const edge = {
+    id: 'claim-500000001-1',
+    startNodeId: place.id,
+    endNodeId: 1,
+    label: '',
+    exposure: 'PRIVATE',
+    startNode: place
+  }
 
   it('are drawn greyed, and the edge to them says nothing', () => {
     const { nodes, edges } = parseMultipleNodes([
