@@ -4,11 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Additions from './Additions'
 import Edit from './Edit'
+import Embed from './Embed'
 import { Icon } from './icons'
 import { requestAgain } from './api'
-import { keepSent, sentOn, tokenOf } from './keys'
+import { isAuthored, keepSent, sentOn, tokenOf } from './keys'
 import { PieceView } from './PieceView'
-import { CopyButton, hasShareSheet, OwnApps, share } from './sharing'
+import { CopyButton, hasShareSheet, LinkedIn, OwnApps, share } from './sharing'
 import type { Piece, RequestDocument, View } from './types'
 
 /** The signer's to correct or take down. */
@@ -78,7 +79,9 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
   const [sent, setSent] = useState(() => sentOn(piece.id))
   const pieceBox = useRef<HTMLDivElement>(null)
   const message = `${view.words.tell}\n${piece.address}`
-  const tell = `Tell ${piece.on.name}`
+  // Whoever started a letter themselves has yet to send it; anyone else answered a person who sees it.
+  const [authored] = useState(() => !!token && isAuthored(token))
+  const tell = `Send it to ${piece.on.name}`
 
   const onSent = () => {
     keepSent(piece.id)
@@ -109,10 +112,12 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
   }
   return (
     <>
-      <h1 className='heading'>{sent ? `Thank you, ${piece.name}` : `Signed. ${piece.on.name} can see it.`}</h1>
+      <h1 className='heading'>
+        {sent ? `Thank you, ${piece.name}` : authored ? 'Signed' : `Signed. ${piece.on.name} can see it.`}
+      </h1>
       <div className='send-on'>
         {/* On a phone the one button says who to tell. */}
-        {!hasShareSheet() && !sent && <h2 className='heading small'>{tell}</h2>}
+        {!hasShareSheet() && <h2 className='heading small'>{tell}</h2>}
         {hasShareSheet() ? (
           <button
             type='button'
@@ -121,7 +126,7 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
             onClick={() => share({ text: message }).then(handedOver => handedOver && onSent())}
           >
             <Icon name='send' />
-            {sent ? 'Send again' : tell}
+            {tell}
           </button>
         ) : (
           <div className='ways'>
@@ -136,14 +141,23 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
       <div ref={pieceBox} className='signed-piece'>
         <PieceView piece={piece} />
       </div>
+      <div className='take'>
+        <LinkedIn address={piece.address} />
+        <a href={piece.picture} download={`${piece.name} on ${piece.on.name}.png`} hidden={!!piece.letter}>
+          <Icon name='download' />
+          Picture
+        </a>
+      </div>
       <YourOwn piece={piece} onEdit={fromPdf && !document ? undefined : () => edit(true)} onDelete={onDelete} />
       <Additions
         piece={piece}
+        one={view.words.one}
         here={`/${view.route}/${piece.id}`}
         emailCodes={emailCodes}
         signerKey={signerKey}
         onAdded={showAdded}
       />
+      {!piece.letter && <Embed id={piece.id} />}
       {children}
     </>
   )

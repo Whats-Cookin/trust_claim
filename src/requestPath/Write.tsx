@@ -20,8 +20,10 @@ import {
 } from './keys'
 import { letterStart } from './LetterBoxes'
 import { PersonLink } from './PieceView'
+import { sessionAccount, SignAs } from './SignIns'
 import type { RequestPage } from './types'
 import YourVideo from './YourVideo'
+import { capital } from './words'
 
 const VideoBox = lazy(() => import('./VideoBox'))
 
@@ -56,6 +58,8 @@ const Write = ({ page }: { page: RequestPage }) => {
   const [uploading, setUploading] = useState(false)
   const [sending, setSending] = useState<'no' | 'after-upload' | 'now'>('no')
   const [problems, setProblems] = useState<Problems>({})
+  // Shown before they sign. Someone else holding the asker's phone does not sign as the asker.
+  const [account, setAccount] = useState(() => (theirs ? null : sessionAccount()))
   const form = useRef<HTMLFormElement>(null)
   const { words, name, stars, ink } = said
 
@@ -81,7 +85,8 @@ const Write = ({ page }: { page: RequestPage }) => {
     if (uploading) return setSending('after-upload')
     setSending('now')
     try {
-      const id = await sendAnswer(token, key, { ...said, videoUrl, about: asker.link, document: asker.document })
+      const answer = { ...said, videoUrl, about: asker.link, document: asker.document }
+      const id = await sendAnswer(token, key, answer, !!account)
       if (said.letter) keepLetterhead(said)
       keepSigned({ id, token, key, name: name.trim() })
       dropDraft(token)
@@ -108,7 +113,10 @@ const Write = ({ page }: { page: RequestPage }) => {
     <main className={view.letter ? 'middle for-letter' : 'middle'}>
       {theirs && (
         <p className='preview-bar'>
-          Your link opens this page. <a href={ownPage(view.route, token)}>Your {view.words.many}</a>
+          Your link opens this page.{' '}
+          <a href={ownPage(view.route, token)}>
+            {capital(view.words.many)} for {asker.name}
+          </a>
         </p>
       )}
       <h1 className='heading'>{view.words.asked.replace('{name}', () => asker.name)}</h1>
@@ -164,6 +172,15 @@ const Write = ({ page }: { page: RequestPage }) => {
           )}
         </AnswerBoxes>
         {!view.letter && isPublic}
+        <SignAs
+          account={account}
+          returnTo={window.location.pathname + window.location.search}
+          onChange={withAccount => {
+            const { name: known } = getIdentityHints()
+            setAccount(withAccount ? sessionAccount() : null)
+            if (withAccount && known) setSaid(have => (have.name ? have : { ...have, name: known }))
+          }}
+        />
         <button className='button' disabled={sending !== 'no'}>
           {sending === 'no' ? (
             <>

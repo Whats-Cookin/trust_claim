@@ -1,5 +1,6 @@
 import axios from '../axiosInstance'
 import { handleAuthSuccess, keepReturnPath, setIdentityHints } from './authUtils'
+import { connectWallet, createDidFromAddress, walletSignIn } from './web3Auth'
 
 /** Trade Google's sign-in token for a session here. */
 export const signInWithGoogle = async (credential: string): Promise<void> => {
@@ -23,4 +24,16 @@ export const goToBluesky = async (typed: string, returnTo?: string): Promise<voi
   if (!data?.url) throw new Error('Bluesky sign-in is unavailable right now.')
   if (returnTo) keepReturnPath(returnTo)
   window.location.href = data.url
+}
+
+/** The wallet in this browser signs a one-time message; nothing is paid. */
+export const signInWithWallet = async (): Promise<void> => {
+  const address = await connectWallet()
+  const { data } = await walletSignIn(axios, address)
+  handleAuthSuccess({
+    accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
+    ethAddress: address,
+    did: createDidFromAddress(address)
+  })
 }

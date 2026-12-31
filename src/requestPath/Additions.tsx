@@ -7,18 +7,16 @@ import { addTo, askForCode, linkHolder, problemOf } from './api'
 import type { Addition } from './api'
 import { Icon } from './icons'
 import Pad from './Pad'
+import { SignIns } from './SignIns'
+import type { Provider } from './SignIns'
 import type { Piece } from './types'
 import YourVideo from './YourVideo'
 
 const VideoBox = lazy(() => import('./VideoBox'))
-const GoogleButton = lazy(() => import('./GoogleButton'))
 
 const SIGNED_IN = 'signed-in'
-const PROVIDER = { Google: 'google-oauth', Bluesky: 'bluesky-oauth' }
-// Google turns sign-in away inside the browsers of these apps.
-const IN_APP_BROWSER = /FBAN|FBAV|Instagram|LinkedInApp|Line\/|; wv\)/
 
-type Way = 'hand' | 'video' | 'link' | 'email' | 'code' | 'bluesky'
+type Way = 'hand' | 'video' | 'link' | 'email' | 'code'
 type Field = { label: (email: string) => string; button: string; input: InputHTMLAttributes<HTMLInputElement> }
 
 const FIELDS: Partial<Record<Way, Field>> = {
@@ -37,16 +35,13 @@ const FIELDS: Partial<Record<Way, Field>> = {
     label: email => `Type the code we sent to ${email}`,
     button: 'Add',
     input: { inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: 7 }
-  },
-  bluesky: {
-    label: () => 'Your Bluesky name',
-    button: 'Go to Bluesky',
-    input: { autoComplete: 'username', placeholder: 'you.bsky.social' }
   }
 }
 
 interface AdditionsProps {
   piece: Piece
+  /** What the view calls a piece. */
+  one: string
   /** This page's own path, for coming back to it. */
   here: string
   emailCodes: boolean
@@ -54,7 +49,7 @@ interface AdditionsProps {
   onAdded: () => Promise<void>
 }
 
-const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsProps) => {
+const Additions = ({ piece, one, here, emailCodes, signerKey, onAdded }: AdditionsProps) => {
   const [open, setOpen] = useState<Way | null>(null)
   /** What was typed, the drawn path, or where the video is. */
   const [value, setValue] = useState('')
@@ -85,7 +80,7 @@ const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsPro
   }
   const add = (addition: Addition) =>
     attempt(
-      () => addTo(piece.id, signerKey, addition).then(onAdded),
+      () => addTo(piece.id, signerKey, addition, piece.signIns.length > 0).then(onAdded),
       () => show(null)
     )
 
@@ -116,10 +111,6 @@ const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsPro
         }
       )
     }
-    return attempt(
-      async () => (await import('../utils/signIn')).goToBluesky(typed, `${here}?${SIGNED_IN}`),
-      () => undefined
-    )
   }
 
   const wrong = problem && (
@@ -183,9 +174,7 @@ const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsPro
     )
   }
 
-  const canSignIn = (provider: 'Google' | 'Bluesky') => !piece.signIns.some(s => s.with === provider)
-  const session = (provider: 'Google' | 'Bluesky') => signedInVia() === PROVIDER[provider]
-  const googleHere = canSignIn('Google') && (session('Google') || !IN_APP_BROWSER.test(navigator.userAgent))
+  const there = piece.signIns.map(s => s.with as Provider)
   const ways: { way: Way; icon: string; text: string; left: boolean }[] = [
     { way: 'hand', icon: 'sign', text: 'Draw your name', left: !piece.drawnName && !piece.letter },
     { way: 'video', icon: 'video', text: 'Record a video', left: !piece.video },
@@ -193,44 +182,22 @@ const Additions = ({ piece, here, emailCodes, signerKey, onAdded }: AdditionsPro
     { way: 'link', icon: 'link', text: 'LinkedIn or website', left: !piece.link }
   ]
   const left = ways.filter(way => way.left)
-  if (!left.length && !googleHere && !canSignIn('Bluesky')) return null
   return (
     <section className='adds'>
-      <h2 className='heading small'>Add to it, if you like</h2>
+      <h2 className='heading small'>Add credibility to your {one}</h2>
       {wrong}
-      <div className='choices' aria-busy={busy}>
-        {left.map(({ way, icon, text }) => (
+      <SignIns
+        without={there}
+        busy={busy}
+        returnTo={`${here}?${SIGNED_IN}`}
+        onSignedIn={() => add({ signIn: true })}
+        before={left.map(({ way, icon, text }) => (
           <button key={way} type='button' className='choice' disabled={busy} onClick={() => show(way)}>
             <Icon name={icon} />
             {text}
           </button>
         ))}
-        {canSignIn('Bluesky') && (
-          <button
-            type='button'
-            className='choice'
-            disabled={busy}
-            onClick={() => (session('Bluesky') ? add({ signIn: true }) : show('bluesky'))}
-          >
-            <Icon name='bluesky' />
-            Bluesky
-          </button>
-        )}
-        {googleHere &&
-          (session('Google') ? (
-            <button type='button' className='choice' disabled={busy} onClick={() => add({ signIn: true })}>
-              <Icon name='google' />
-              Google
-            </button>
-          ) : (
-            <Suspense fallback={null}>
-              <GoogleButton
-                onSignedIn={() => add({ signIn: true })}
-                onProblem={() => setProblem('Google sign-in didn’t go through. Try again.')}
-              />
-            </Suspense>
-          ))}
-      </div>
+      />
     </section>
   )
 }

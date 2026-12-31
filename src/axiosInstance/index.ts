@@ -2,6 +2,13 @@ import axios, { AxiosError } from 'axios'
 import { BACKEND_BASE_URL } from '../utils/settings'
 import { getAuthHeaders, handleAuthSuccess, clearAuth } from '../utils/authUtils'
 
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    /** Goes out without the session: the person chose not to be named by their account. */
+    signedOut?: boolean
+  }
+}
+
 const instance = axios.create({
   baseURL: BACKEND_BASE_URL,
   timeout: 10000,
@@ -24,7 +31,7 @@ instance.interceptors.request.use(config => {
   }
 
   // Add authentication headers (except for auth route)
-  if (route !== 'auth') {
+  if (route !== 'auth' && !config.signedOut) {
     const headers = getAuthHeaders()
     config.headers = { ...config.headers, ...headers }
   }

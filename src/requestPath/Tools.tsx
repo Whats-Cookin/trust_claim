@@ -1,8 +1,8 @@
 // Take a finished piece anywhere: a picture, LinkedIn, their own website, a link.
 import { useEffect, useRef, useState } from 'react'
-import { badgeCode, badgeFrame } from '../utils/badge'
+import Embed from './Embed'
 import { Icon } from './icons'
-import { CopyButton, onPhone, share } from './sharing'
+import { CopyButton, LinkedIn, onPhone, share } from './sharing'
 import type { Piece } from './types'
 
 /** What they take with them: a letter as its PDF, anything else as a picture. */
@@ -29,8 +29,9 @@ const savesWithShareSheet = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
-/** `one`: what the view calls a piece. Its link is not the link to send, so the button names it. */
-const Tools = ({ piece, one }: { piece: Piece; one: string }) => {
+/** `one`: what the view calls a piece. Its link is not the link to send, so the button names it.
+ *  `embedShown`: the page has it for a web page already. */
+const Tools = ({ piece, one, embedShown }: { piece: Piece; one: string; embedShown?: boolean }) => {
   const [website, setWebsite] = useState(false)
   const file = useRef<File>()
   const kept = fileOf(piece)
@@ -67,15 +68,8 @@ const Tools = ({ piece, one }: { piece: Piece; one: string }) => {
             Print
           </button>
         )}
-        <a
-          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(piece.address)}`}
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          <Icon name='linkedin' />
-          LinkedIn
-        </a>
-        {!piece.letter && (
+        <LinkedIn address={piece.address} />
+        {!piece.letter && !embedShown && (
           <button type='button' aria-expanded={website} onClick={() => setWebsite(open => !open)}>
             <Icon name='code' />
             Your website
@@ -85,29 +79,7 @@ const Tools = ({ piece, one }: { piece: Piece; one: string }) => {
           Link to this {one}
         </CopyButton>
       </div>
-      {website && (
-        <div className='box form website'>
-          <label>
-            Paste this into your page
-            <textarea
-              className='input code'
-              readOnly
-              rows={4}
-              value={badgeCode(piece.id)}
-              onFocus={e => e.target.select()}
-            />
-          </label>
-          <CopyButton text={badgeCode(piece.id)} className='button'>
-            Copy
-          </CopyButton>
-          <p className='note'>
-            <CopyButton text={badgeFrame(piece.id)} className='as-link'>
-              Copy it as an iframe
-            </CopyButton>
-            <span>for sites that block scripts</span>
-          </p>
-        </div>
-      )}
+      {website && <Embed id={piece.id} />}
     </>
   )
 }

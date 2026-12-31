@@ -5,6 +5,8 @@ export interface View {
   stars: boolean
   /** Its answers are letters. */
   letter?: boolean
+  /** Whoever asks can ask for words only. */
+  withoutStars?: object
   /** Routes of views a person may take for this one. */
   kin?: string[]
   about: 'PERSON' | 'ORGANIZATION'
@@ -27,6 +29,17 @@ export interface View {
     one: string
     many: string
     yourself: string
+    /** The same page for whoever writes, when they can start it themselves. */
+    author?: {
+      asking: string
+      writing: string
+      steps: { icon: string; text: string }[]
+      name: string
+      link: string
+      linkHint: string
+      linkWrong: string
+      button: string
+    }
   }
 }
 

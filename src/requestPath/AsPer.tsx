@@ -2,13 +2,13 @@
 // what public pages say about the author. The author can still sign it, and then it is theirs.
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { checkAuth, getIdentityHints } from '../utils/authUtils'
+import { getIdentityHints } from '../utils/authUtils'
 import { goToProblem, problemsOf, putUpUnsigned, takeDown, vouchFor, without } from './api'
 import type { Problems } from './api'
 import { Problem } from './AnswerBoxes'
-import GoogleButton from './GoogleButton'
 import { Icon } from './icons'
 import { forgetSigned, keepSigned, makeKey, vouchedWith } from './keys'
+import { sessionAccount, SignAs } from './SignIns'
 import type { Piece, View } from './types'
 
 const host = (page: string) => new URL(page).hostname.replace(/^www\./, '')
@@ -117,8 +117,7 @@ const SmallForm = ({ fields, start = {}, needed, button, onSend, onCancel, child
 /** For somebody who knows that the author signed the letter. */
 export const Vouch = ({ piece, onChanged }: { piece: Piece; onChanged: () => Promise<void> }) => {
   const [open, setOpen] = useState(false)
-  const [signedIn, setSignedIn] = useState(checkAuth)
-  const [problem, setProblem] = useState<string>()
+  const [account, setAccount] = useState(sessionAccount)
   const [key] = useState(makeKey)
   const own = piece.vouches.map(v => vouchedWith(v.id)).find(Boolean)
   if (own) {
@@ -148,31 +147,26 @@ export const Vouch = ({ piece, onChanged }: { piece: Piece; onChanged: () => Pro
   }
   return (
     <SmallForm
-      key={String(signedIn)}
       fields={[
         { name: 'words', label: `How you know ${piece.name} signed it`, long: true, extra: { maxLength: 600 } },
         { name: 'name', label: 'Your name', extra: { autoComplete: 'name', autoCapitalize: 'words' } }
       ]}
-      start={{ name: signedIn ? getIdentityHints().name : '' }}
+      start={{ name: account ? getIdentityHints().name : '' }}
       needed={{ words: 'Write how you know', name: 'Write your name' }}
       button='Add it, with your name'
       onCancel={() => setOpen(false)}
       onSend={async ({ words, name }) => {
-        const id = await vouchFor(piece.id, key, words, name)
+        const id = await vouchFor(piece.id, key, words, name, !!account)
         keepSigned({ id, key, name })
         setOpen(false)
         await onChanged()
       }}
     >
-      {!signedIn && (
-        <>
-          <GoogleButton
-            onSignedIn={() => setSignedIn(true)}
-            onProblem={() => setProblem('Google sign-in didn’t go through. Try again.')}
-          />
-          <Problem>{problem}</Problem>
-        </>
-      )}
+      <SignAs
+        account={account}
+        returnTo={window.location.pathname}
+        onChange={withAccount => setAccount(withAccount ? sessionAccount() : null)}
+      />
     </SmallForm>
   )
 }

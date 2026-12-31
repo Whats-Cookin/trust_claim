@@ -54,9 +54,11 @@ const signedInOrOut = async <T>(call: () => Promise<T>): Promise<T> => {
 export const createRequest = async (
   view: string,
   name: string,
-  link: string
+  link: string,
+  /** False: words only, where the view has stars. */
+  stars?: boolean
 ): Promise<{ token: string; key: string }> =>
-  signedInOrOut(async () => (await axios.post('/api/testimonial-requests', { view, name, link })).data)
+  signedInOrOut(async () => (await axios.post('/api/testimonial-requests', { view, name, link, stars })).data)
 
 /** The same link from now on for this name and link. Refused once somebody has answered. */
 export const changeAsker = async (
@@ -95,11 +97,22 @@ export const putUpUnsigned = async (
         })
       ).data.claim.id
   )
-export const vouchFor = async (id: number, key: string, words: string, name: string): Promise<number> =>
+export const vouchFor = async (
+  id: number,
+  key: string,
+  words: string,
+  name: string,
+  withAccount: boolean
+): Promise<number> =>
   signedInOrOut(
     async () =>
-      (await axios.post(`/api/claims/${id}/vouch`, { words, name }, { headers: { [KEY_HEADER]: key }, timeout: 30000 }))
-        .data.claim.id
+      (
+        await axios.post(
+          `/api/claims/${id}/vouch`,
+          { words, name },
+          { headers: { [KEY_HEADER]: key }, timeout: 30000, signedOut: !withAccount }
+        )
+      ).data.claim.id
   )
 
 export const answersFor = async (token: string, key: string): Promise<Piece[]> =>
@@ -127,11 +140,18 @@ const toSend = ({ parts: _, ownWords, signedBefore, ...said }: Said, document?: 
     ? { name: said.name, ink: signedBefore ? '' : said.ink, signedBefore, file: document.digest }
     : said
 
-/** `about` is the link the signer was shown, so nobody signs for another one. */
+/** `about` is the link the signer was shown, so nobody signs for another one. `withAccount`: they were
+ *  shown the account they are signed in with, and it goes on what they sign. */
 export const sendAnswer = async (
   token: string,
   key: string,
-  { videoUrl, about, document, ...said }: Said & { videoUrl?: string; about: string; document?: RequestDocument | null }
+  {
+    videoUrl,
+    about,
+    document,
+    ...said
+  }: Said & { videoUrl?: string; about: string; document?: RequestDocument | null },
+  withAccount: boolean
 ): Promise<number> =>
   signedInOrOut(
     async () =>
@@ -141,17 +161,25 @@ export const sendAnswer = async (
           { ...toSend(said, document), videoUrl, about },
           {
             headers: { [KEY_HEADER]: key },
-            timeout: 60000
+            timeout: 60000,
+            signedOut: !withAccount
           }
         )
       ).data.claim.id
   )
 
-export const correctAnswer = async (id: number, key: string, said: Said, document?: RequestDocument | null) =>
+export const correctAnswer = async (
+  id: number,
+  key: string,
+  said: Said,
+  document: RequestDocument | null,
+  withAccount: boolean
+) =>
   signedInOrOut(() =>
     axios.post(`/api/claims/${id}/correction`, toSend(said, document), {
       headers: { [KEY_HEADER]: key },
-      timeout: 60000
+      timeout: 60000,
+      signedOut: !withAccount
     })
   )
 
@@ -166,8 +194,13 @@ export const askForCode = async (id: number, key: string, email: string) => {
   await axios.post(`/api/claims/${id}/email-code`, { email }, { headers: { [KEY_HEADER]: key }, timeout: 30000 })
 }
 
-export const addTo = async (id: number, key: string, addition: Addition) => {
-  await axios.post(`/api/claims/${id}/additions`, addition, { headers: { [KEY_HEADER]: key }, timeout: 30000 })
+/** Their account goes on it when they add that account, or when it is on what they signed. */
+export const addTo = async (id: number, key: string, addition: Addition, withAccount: boolean) => {
+  await axios.post(`/api/claims/${id}/additions`, addition, {
+    headers: { [KEY_HEADER]: key },
+    timeout: 30000,
+    signedOut: !withAccount && !('signIn' in addition)
+  })
 }
 
 export const requestAgain = async (view: string, token: string): Promise<RequestPage> =>

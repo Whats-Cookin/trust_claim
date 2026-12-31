@@ -124,7 +124,7 @@ body {
 /* Ask: words and form left, the example right */
 .rq .start {
   display: grid;
-  grid-template-columns: 1fr 52%;
+  grid-template-columns: 1fr 44%;
   min-height: calc(100vh - 61px);
 }
 .rq .start.alone {
@@ -176,22 +176,61 @@ body {
   min-height: 420px;
   display: flow-root;
 }
+/* Small: whoever comes here comes for the form. */
 .rq .example .piece {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.rq .example .card {
-  flex: none;
+  width: min(380px, 100% - 48px);
+  margin: 56px auto;
 }
 .rq .example .pic {
-  flex: 1;
-  min-height: 0;
-  aspect-ratio: auto !important;
-  border-radius: 0;
+  border-radius: 4px 4px 0 0;
 }
 .rq .example .card {
-  margin: -74px 34px 40px;
+  border-radius: 0 0 4px 4px;
+  padding: 16px 18px 18px;
+}
+.rq .example .quote {
+  font-size: 17px;
+}
+.rq .example .card-qr img {
+  width: 84px;
+  height: 84px;
+}
+.rq .example .card-qr {
+  margin: -4px -6px 0 8px;
+}
+.rq .example .play {
+  left: 10px;
+  top: 10px;
+  font-size: 14px;
+  padding: 6px 12px 6px 7px;
+}
+.rq .example .play svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Who starts it */
+.rq .either {
+  display: inline-flex;
+  max-width: 470px;
+  margin-top: 22px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+.rq .either label {
+  position: relative;
+  padding: 11px 18px;
+  cursor: pointer;
+}
+.rq .either .on {
+  background: var(--tile);
+  color: var(--link);
+}
+.rq .either label:focus-within {
+  outline: 3px solid #00b2e5;
+  outline-offset: -3px;
 }
 
 /* Forms */
@@ -760,6 +799,42 @@ body {
   width: auto;
   margin: 0 0 4px;
 }
+/* The claim behind it */
+.rq .inside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 26px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.rq .inside a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--link);
+  padding: 6px 0;
+}
+.rq .inside a:hover {
+  text-decoration: underline;
+}
+.rq .inside + .how-signed {
+  margin-top: 4px;
+}
+.rq .embed {
+  display: grid;
+  gap: 12px;
+  margin-top: 34px;
+}
+.rq .embed linked-badge {
+  min-height: 180px;
+}
+.rq .sign-as .choices {
+  margin-bottom: 4px;
+}
+.rq .bluesky-name {
+  margin-top: 12px;
+}
 .rq .how-signed {
   margin-top: 26px;
   font-size: 15px;
@@ -857,14 +932,11 @@ body {
   .rq .start.alone .ask {
     padding: 28px 16px;
   }
+  .rq .example {
+    min-height: 0;
+  }
   .rq .example .piece {
-    display: flow-root;
-  }
-  .rq .example .pic {
-    height: 300px;
-  }
-  .rq .example .card {
-    margin: -40px 16px 70px;
+    margin: 28px auto;
   }
   .rq .middle {
     padding: 28px 16px 80px;

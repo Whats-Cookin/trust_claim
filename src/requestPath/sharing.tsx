@@ -71,6 +71,19 @@ export const CopyButton = ({
   )
 }
 
+/** A post on their own LinkedIn: the page's title and picture come with the link. */
+export const LinkedIn = ({ address, className }: { address: string; className?: string }) => (
+  <a
+    className={className}
+    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(address)}`}
+    target='_blank'
+    rel='noopener noreferrer'
+  >
+    <Icon name='linkedin' />
+    LinkedIn
+  </a>
+)
+
 /** Their own text, WhatsApp and mail apps, opened with the message in them. */
 export const OwnApps = ({ message, subject, onUsed }: { message: string; subject: string; onUsed?: () => void }) => {
   const body = encodeURIComponent(message)

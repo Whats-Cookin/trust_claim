@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { changeAsker, createRequest, putDocument } from './api'
 import { Icon } from './icons'
-import { askedOn, JUST_MADE, ownPage } from './keys'
+import { askedOn, JUST_MADE, keepAuthored, linkToSend, ownPage } from './keys'
 import LetterFile, { isPdfName, problemWithFile } from './LetterFile'
 import NameAndLink from './NameAndLink'
 import { PieceView } from './PieceView'
 import type { Piece, View } from './types'
+import { capital } from './words'
 
 const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
   const { words } = view
+  // A letter can start with whoever writes it.
+  const { author } = words
+  const [writing, setWriting] = useState(false)
+  const [stars, setStars] = useState(true)
   // Someone who already has a link comes back to it and to their answers.
   const [asked] = useState(() =>
     new URLSearchParams(window.location.search).has('new') ? undefined : askedOn(view.route)
@@ -30,9 +35,13 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
 
   const send = async (name: string, link: string) => {
     if (made.current) await changeAsker(made.current.token, made.current.key, name, link)
-    else made.current = await createRequest(view.route, name, link)
+    else made.current = await createRequest(view.route, name, link, stars)
     const { token, key } = made.current
     if (file) await putDocument(token, key, file)
+    if (writing) {
+      keepAuthored(token, key)
+      return window.location.replace(linkToSend(view.route, token))
+    }
     window.location.replace(`${ownPage(view.route, token)}?${JUST_MADE}#${key}`)
   }
 
@@ -43,8 +52,24 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
           {words.title} <span className='fade-word'>{words.titleWord}</span>
         </h1>
         <p className='sub'>{words.line}</p>
+        {author && (
+          <div className='either' role='radiogroup' aria-label={`${words.title} ${words.titleWord}`}>
+            {[false, true].map(theirs => (
+              <label key={String(theirs)} className={writing === theirs ? 'on' : undefined}>
+                <input
+                  className='unseen'
+                  type='radio'
+                  name='who'
+                  checked={writing === theirs}
+                  onChange={() => setWriting(theirs)}
+                />
+                {theirs ? author.writing : author.asking}
+              </label>
+            ))}
+          </div>
+        )}
         <ol className='steps'>
-          {words.steps.map(step => (
+          {(writing && author ? author.steps : words.steps).map(step => (
             <li key={step.text}>
               <span className='tile'>
                 <Icon name={step.icon} />
@@ -56,26 +81,35 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
         {elsewhere.map(own => (
           <a key={own.token} className='button plain own-page' href={ownPage(own.view, own.token)}>
             <Icon name='user' />
-            Your {words.many} for {own.name}
+            {capital(words.many)} for {own.name}
           </a>
         ))}
         <NameAndLink
           view={view}
-          button='Get my link'
+          key={String(writing)}
+          about={writing ? author : undefined}
+          button={writing && author ? author.button : 'Get my link'}
           onSend={send}
           extra={
-            view.letter && (
-              <LetterFile
-                name={file?.name}
-                signedAsIs={!!file && isPdfName(file.name)}
-                problem={fileProblem}
-                onChoose={chosen => {
-                  const wrong = problemWithFile(chosen)
-                  setFileProblem(wrong)
-                  setFile(wrong ? undefined : chosen)
-                }}
-                onRemove={() => setFile(undefined)}
-              />
+            view.withoutStars ? (
+              <label className='check'>
+                <input type='checkbox' checked={stars} onChange={e => setStars(e.target.checked)} />
+                Ask for a star rating
+              </label>
+            ) : (
+              view.letter && (
+                <LetterFile
+                  name={file?.name}
+                  signedAsIs={!!file && isPdfName(file.name)}
+                  problem={fileProblem}
+                  onChoose={chosen => {
+                    const wrong = problemWithFile(chosen)
+                    setFileProblem(wrong)
+                    setFile(wrong ? undefined : chosen)
+                  }}
+                  onRemove={() => setFile(undefined)}
+                />
+              )
             )
           }
         />

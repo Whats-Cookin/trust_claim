@@ -53,7 +53,8 @@ const Edit = ({ view, piece, signerKey, document, onSigned, onClose }: EditProps
     setBusy(true)
     setProblems({})
     try {
-      await correctAnswer(piece.id, signerKey, said, document)
+      // The accounts that were on it stay on it, and no other is added.
+      await correctAnswer(piece.id, signerKey, said, document, piece.signIns.length > 0)
       keepName(piece.id, said.name.trim())
       await onSigned()
     } catch (err) {

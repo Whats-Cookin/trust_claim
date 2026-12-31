@@ -55,6 +55,7 @@ export const JUST_MADE = 'new'
 const ASKED = 'lt_asked'
 const SIGNED = 'lt_signed'
 const LETTERHEAD = 'lt_letterhead'
+const AUTHORED = 'lt_authored'
 
 export const askedOn = (view: string): Asked | undefined => read<Asked[]>(ASKED, []).find(a => a.view === view)
 /** The request this device made for the person at this link. */
@@ -107,6 +108,12 @@ export const askerKey = (page: {
 export const isOldOwnPage = (): boolean => !!keyInAddress()
 /** This device asked with this link. */
 export const isAsker = (token: string): boolean => read<Asked[]>(ASKED, []).some(a => a.token === token)
+
+/** A letter its author started here, with nobody asking. They sign it, so it is not kept with what was asked. */
+export const keepAuthored = (token: string, key: string) =>
+  write(AUTHORED, [{ token, key }, ...read<{ token: string; key: string }[]>(AUTHORED, [])])
+export const isAuthored = (token: string): boolean =>
+  read<{ token: string }[]>(AUTHORED, []).some(a => a.token === token)
 
 export const signerKey = (id: number): string | undefined => {
   const kept = read<Signed[]>(SIGNED, [])

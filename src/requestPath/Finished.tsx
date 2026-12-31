@@ -5,7 +5,9 @@ import { pieceAgain, takeDown } from './api'
 import { Icon } from './icons'
 import { Vouch } from './AsPer'
 import AskLink from './AskLink'
+import Embed from './Embed'
 import { askedFor, forgetSigned, signerKey } from './keys'
+import { checkAuth } from '../utils/authUtils'
 import { PersonLink, PieceView } from './PieceView'
 import Tools from './Tools'
 import type { Piece, View } from './types'
@@ -80,6 +82,24 @@ const HowSigned = ({ piece }: { piece: Piece }) => (
   </details>
 )
 
+/** The claim itself: who is linked to whom, every field, and the source with its signature. */
+const Inside = ({ piece }: { piece: Piece }) => (
+  <nav className='inside' aria-label='The record'>
+    <a href={`/explore/${piece.id}`}>
+      <Icon name='graph' />
+      Graph
+    </a>
+    <a href={piece.record}>
+      <Icon name='data' />
+      All details
+    </a>
+    <a href={`/api/claims/${piece.id}`} target='_blank' rel='noopener noreferrer'>
+      <Icon name='code' />
+      JSON with signature
+    </a>
+  </nav>
+)
+
 const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piece; emailCodes: boolean }) => {
   const [piece, setPiece] = useState(loaded)
   const [key] = useState(() => signerKey(loaded.id))
@@ -97,9 +117,16 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
   }
   const more = (
     <>
+      <Inside piece={piece} />
       <HowSigned piece={piece} />
       <div className={key ? 'after quiet' : 'after'}>
         <AskLink view={view} className={key ? '' : 'button plain'} />
+        {key && checkAuth() && (
+          <a href='/mine'>
+            <Icon name='user' />
+            What you wrote for others
+          </a>
+        )}
       </div>
     </>
   )
@@ -133,7 +160,7 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
       </div>
       {/* Most who open this only read it. The person it is about finds their name here, on any device. */}
       {taking ? (
-        <Tools piece={piece} one={view.words.one} />
+        <Tools piece={piece} one={view.words.one} embedShown />
       ) : piece.letter ? (
         <div className='take'>
           <a href={piece.letter.pdf} target='_blank' rel='noopener noreferrer'>
@@ -147,6 +174,7 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
           For {piece.on.name}: download or share
         </button>
       )}
+      {!piece.letter && <Embed id={piece.id} />}
       {piece.unsigned && <Vouch piece={piece} onChanged={refresh} />}
       {more}
     </main>

@@ -12,6 +12,7 @@ import {
   useTheme
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
+import CodeIcon from '@mui/icons-material/Code'
 import FeedOutlinedIcon from '@mui/icons-material/FeedOutlined'
 import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined'
 import { Link } from 'react-router-dom'
@@ -20,6 +21,7 @@ import Badge from '../../containers/feedOfClaim/Badge'
 import { EntityType } from '../../types/entities'
 import { extractProfileName } from '../../utils/string.utils'
 import axios from '../../axiosInstance'
+import { BACKEND_BASE_URL } from '../../utils/settings'
 import { isPrivate } from '../../containers/Explore/graph.utils'
 
 interface GraphDetailModalProps {
@@ -336,6 +338,25 @@ const GraphDetailModal: React.FC<GraphDetailModalProps> = ({
               >
                 Explore
               </Button>
+              {!greyed && (
+                <Button
+                  component='a'
+                  href={`${BACKEND_BASE_URL}/api/claims/${claimId}`}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  startIcon={<CodeIcon sx={{ fontSize: 14 }} />}
+                  variant='text'
+                  size='small'
+                  sx={{
+                    fontSize: '11px',
+                    p: '3px 8px',
+                    color: theme.palette.sidecolor || '#666',
+                    '&:hover': { backgroundColor: theme.palette.cardsbuttons || '#f5f5f5' }
+                  }}
+                >
+                  JSON with signature
+                </Button>
+              )}
             </>
           )}
 

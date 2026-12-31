@@ -20,6 +20,9 @@ import { faPrint } from '@fortawesome/free-solid-svg-icons/faPrint'
 import { faSignature } from '@fortawesome/free-solid-svg-icons/faSignature'
 import { faUser } from '@fortawesome/free-solid-svg-icons/faUser'
 import { faVideo } from '@fortawesome/free-solid-svg-icons/faVideo'
+import { faWallet } from '@fortawesome/free-solid-svg-icons/faWallet'
+import { faDiagramProject } from '@fortawesome/free-solid-svg-icons/faDiagramProject'
+import { faTable } from '@fortawesome/free-solid-svg-icons/faTable'
 import { faBluesky } from '@fortawesome/free-brands-svg-icons/faBluesky'
 import { faGoogle } from '@fortawesome/free-brands-svg-icons/faGoogle'
 import { faLinkedin } from '@fortawesome/free-brands-svg-icons/faLinkedin'
@@ -36,7 +39,10 @@ const ICONS: Record<string, IconDefinition> = {
   email: faEnvelope,
   eye: faEye,
   file: faFileLines,
+  data: faTable,
   globe: faGlobe,
+  graph: faDiagramProject,
+  wallet: faWallet,
   google: faGoogle,
   image: faImage,
   keep: faBookmark,
