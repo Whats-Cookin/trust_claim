@@ -12,7 +12,7 @@ run in this session, quoted.
 
 ```bash
 ./node_modules/.bin/tsc --noEmit && yarn lint && npx vitest run   # what GitHub checks
-git push origin HEAD:main                                         # THIS is what makes it live
+git push origin HEAD:dev && git push origin HEAD:main                                         # THIS is what makes it live
 tail /data/deploy/deploy.log                                      # "live: backend …, frontend …"
 ```
 

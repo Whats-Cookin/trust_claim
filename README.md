@@ -92,7 +92,18 @@ Service: `tmp-trustclaim-dev-frontend.service` (vite dev on port 3030)
 
 ## Production (VM 508 — live.linkedtrust.us)
 
-Live runs `main`: push to it, and the server deploys it once the checks pass. See the README of `trust_claim_backend`.
+| Branch | Runs on | How it moves |
+|---|---|---|
+| `dev` | https://dev.linkedtrust.us | all work is pushed here first |
+| `main` | https://live.linkedtrust.us | a release: `git push origin origin/dev:main` |
+
+- Those are the only two branches that run anywhere. Same in `trust_claim` and `trust_claim_backend`; release both together.
+- `main` only ever moves to a commit that is on `dev`. Never commit to `main`, and never make a side branch or copies of
+  commits for live. Work that isn't ready stays off `dev`, on a branch of its own.
+- If that push is refused, something is on `main` that isn't on `dev`: merge it into `dev` first. Don't force.
+- Releasing deploys. Nobody builds, pulls, copies or restarts by hand on live.
+
+The server deploys `main` once the checks pass: see the README of `trust_claim_backend`.
 
 ```bash
 ssh ubuntu@10.0.0.158

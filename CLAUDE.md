@@ -101,9 +101,18 @@ All API calls go through `axiosInstance/index.ts` which handles auth headers.
 
 ## Deployment
 
-live.linkedtrust.us runs `main` and deploys itself: push to `main`, and once `.github/workflows/checks.yml` passes the
-server builds and swaps it in, with the backend's `main` (`scripts/deploy-live.sh` in `trust_claim_backend`). Don't copy
-to `/var/www/trust_claim` by hand.
+| Branch | Runs on | How it moves |
+|---|---|---|
+| `dev` | https://dev.linkedtrust.us | all work is pushed here first |
+| `main` | https://live.linkedtrust.us | a release: `git push origin origin/dev:main` |
+
+- Those are the only two branches that run anywhere. Same in `trust_claim` and `trust_claim_backend`; release both together.
+- `main` only ever moves to a commit that is on `dev`. Never commit to `main`, and never make a side branch or copies of
+  commits for live. Work that isn't ready stays off `dev`, on a branch of its own.
+- If that push is refused, something is on `main` that isn't on `dev`: merge it into `dev` first. Don't force.
+- Releasing deploys. Nobody builds, pulls, copies or restarts by hand on live.
+
+The server deploys `main` once `.github/workflows/checks.yml` passes (`scripts/deploy-live.sh` in `trust_claim_backend`).
 
 ## ATProto Integration
 
