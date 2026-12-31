@@ -122,6 +122,19 @@
     return `<div class="rating-line">${starsHtml(ctx)}</div>`
   }
 
+  // Verified: somebody signed it and stands by it. This is how they know it.
+  const KNOWN = {
+    FIRST_HAND: 'First hand',
+    SECOND_HAND: 'Second hand',
+    WEB_DOCUMENT: 'Web document',
+    SIGNED_DOCUMENT: 'Signed document'
+  }
+
+  function knownHtml (ctx) {
+    const known = KNOWN[ctx.claim.howKnown]
+    return known ? `<span class="known">${known}</span>` : ''
+  }
+
   function statementHtml (ctx) {
     if (!ctx.claim.statement) return ''
     return `<p class="statement" id="stmt">\u201C${esc(ctx.claim.statement)}\u201D</p>`
@@ -180,7 +193,7 @@
       <div class="badge-body">
         <div class="topline">
           ${ratingHtml(ctx)}
-          <a class="verified-badge" href="${esc(ctx.claimUrl)}" target="_blank" rel="noopener">${LOGO_SVG} Verified</a>
+          <span class="signed">${knownHtml(ctx)}<a class="verified-badge" href="${esc(ctx.claimUrl)}" target="_blank" rel="noopener">${LOGO_SVG} Verified</a></span>
         </div>
         ${statementHtml(ctx)}
         ${sourceRowHtml(ctx)}
@@ -200,7 +213,7 @@
       <div class="badge-body">
         <div class="topline">
           ${ratingHtmlCompact(ctx)}
-          <a class="verified-badge" href="${esc(ctx.claimUrl)}" target="_blank" rel="noopener">${LOGO_SVG} Verified</a>
+          <span class="signed">${knownHtml(ctx)}<a class="verified-badge" href="${esc(ctx.claimUrl)}" target="_blank" rel="noopener">${LOGO_SVG} Verified</a></span>
         </div>
         ${statementHtml(ctx)}
         ${sourceRowHtml(ctx)}
@@ -366,6 +379,9 @@
         margin-bottom: 8px;
       }
       .topline .rating-line { margin-bottom: 0; }
+      .signed { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+      .known { font-size: 11px; color: #6b7280; white-space: nowrap; }
+      .dark .known { color: #a3a3a3; }
       .verified-badge {
         font-size: 11px;
         color: #10B981;
