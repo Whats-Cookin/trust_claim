@@ -7,6 +7,7 @@ import { BACKEND_BASE_URL } from '../../utils/settings'
 import { signerKey } from '../../requestPath/keys'
 import { isPrivateNode } from '../../utils/privateNode'
 import PrivateClaim, { PrivateRecord } from './PrivateClaim'
+import SignOwn from './SignOwn'
 
 declare global {
   namespace JSX {
@@ -257,6 +258,8 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
                 ))}
               </Box>
             )}
+
+            {claim && !claim.proof && <SignOwn claimId={claimId!} onSigned={load} />}
 
             <Box sx={{ display: 'flex', gap: 3, mt: 3, flexWrap: 'wrap' }}>
               <Link href={`/explore/${claimId}`} sx={{ fontSize: 14.5 }}>

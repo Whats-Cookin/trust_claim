@@ -101,3 +101,8 @@ export const getCredential = (uri: string) =>
 export const getMyClaims = () => axios.get<{ claims: any[] }>('/api/my/claims')
 
 export const deleteClaim = (id: string | number) => axios.delete(`/api/claims/${id}`)
+
+/** The account an unsigned claim can be signed with, when the signed-in person made it. */
+export const accountToSign = (id: string | number) =>
+  axios.get<{ account: string | null }>(`/api/claims/${id}/sign`).then(res => res.data.account)
+export const signOwnClaim = (id: string | number) => axios.post(`/api/claims/${id}/sign`)
