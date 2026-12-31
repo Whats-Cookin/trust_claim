@@ -354,7 +354,7 @@ const GraphDetailModal: React.FC<GraphDetailModalProps> = ({
                     '&:hover': { backgroundColor: theme.palette.cardsbuttons || '#f5f5f5' }
                   }}
                 >
-                  JSON with signature
+                  {displayClaimData.proof ? 'JSON with signature' : 'JSON'}
                 </Button>
               )}
             </>

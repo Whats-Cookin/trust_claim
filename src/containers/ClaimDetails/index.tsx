@@ -247,7 +247,7 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
                     Embed this
                   </Link>
                   <Link href={`${BACKEND_BASE_URL}/api/claims/${claimId}`} target='_blank' sx={{ fontSize: 14.5 }}>
-                    JSON with signature
+                    {claim?.proof ? 'JSON with signature' : 'JSON'}
                   </Link>
                 </>
               )}
