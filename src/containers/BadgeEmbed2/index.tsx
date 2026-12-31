@@ -20,7 +20,7 @@ export default function BadgeEmbedPage() {
   if (!claimId) return null
 
   return (
-    <div style={{ margin: '16px', background: 'transparent' }}>
+    <div style={{ background: 'transparent' }}>
       <linked-badge claim-id={claimId} layout='row' api-base={BACKEND_BASE_URL} />
     </div>
   )

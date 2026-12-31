@@ -59,7 +59,8 @@ const Login = ({ toggleSnackbar, setSnackbarMessage, setLoading, toggleTheme, is
   const hashParams = new URLSearchParams(window.location.hash.slice(1))
   const accessToken = hashParams.get('accessToken') || queryParams.get('accessToken')
   const refreshToken = hashParams.get('refreshToken') || queryParams.get('refreshToken')
-  if (hashParams.get('accessToken')) window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  if (hashParams.get('accessToken'))
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
 
   // Persist OIDC flow params on first arrival, before any external login round-trip.
   useEffect(() => {
@@ -69,7 +70,11 @@ const Login = ({ toggleSnackbar, setSnackbarMessage, setLoading, toggleTheme, is
   useEffect(() => {
     if (accessToken && refreshToken) {
       handleAuth(accessToken, refreshToken)
+      return
     }
+    // They turned back at Bluesky: to the page they were on, as they left it.
+    const leftFrom = queryParams.get('error') === 'atproto_auth_failed' ? takeReturnPath() : null
+    if (leftFrom) window.location.replace(leftFrom.split('?signed-in')[0])
   }, [])
 
   useEffect(() => {

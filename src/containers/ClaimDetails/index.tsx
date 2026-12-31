@@ -46,7 +46,6 @@ const HIDDEN = new Set([
   'image',
   'images',
   'edges',
-  'proof',
   'digestMultibase',
   'lastProcessedAt',
   'processedAt',
@@ -54,6 +53,30 @@ const HIDDEN = new Set([
   'updatedAt',
   'exposure'
 ])
+
+const VIA: Record<string, string> = {
+  'google-oauth': 'Signed in with Google',
+  'bluesky-oauth': 'Signed in with Bluesky',
+  'github-oauth': 'Signed in with GitHub',
+  'linkedin-oauth': 'Signed in with LinkedIn',
+  'ethereum-signature': 'Signed in with a wallet',
+  password: 'Signed in with an email and password',
+  none: 'No sign-in, only the name typed'
+}
+/** The signature, field by field. */
+const signature = (proof: string): [string, unknown][] => {
+  try {
+    const { witness, authenticationMethod: via, verificationMethod, created, proofValue } = JSON.parse(proof)
+    return [
+      ['signer', VIA[witness?.via ?? via] ?? witness?.via ?? via],
+      ['signingKey', verificationMethod],
+      ['signedAt', created],
+      ['signature', proofValue]
+    ].filter(([, v]) => v) as [string, unknown][]
+  } catch {
+    return [['signature', proof]]
+  }
+}
 
 // The badge shows these for a public claim. It can't read a private one, so its signer reads them here.
 const IN_BADGE = ['statement', 'stars']
@@ -117,6 +140,7 @@ const ClaimDetails: React.FC<IHomeProps> = ({ isDarkMode }) => {
   const own = !!claim?.exposure
   const rows = Object.entries(claim || {})
     .filter(([k, v]) => (!HIDDEN.has(k) || (own && IN_BADGE.includes(k))) && v !== null && v !== undefined && v !== '')
+    .flatMap(([k, v]) => (k === 'proof' ? signature(v) : [[k, v]]) as [string, unknown][])
     .map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)] as [string, string])
 
   const line = theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.12)' : '#E6E9EE'

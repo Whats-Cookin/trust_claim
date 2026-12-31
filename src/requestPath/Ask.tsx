@@ -84,6 +84,12 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
             {capital(words.many)} for {own.name}
           </a>
         ))}
+        {writing && (
+          <p className='note public'>
+            <Icon name='globe' />
+            Public, with your name on it
+          </p>
+        )}
         <NameAndLink
           view={view}
           key={String(writing)}
@@ -101,6 +107,7 @@ const Ask = ({ view, example }: { view: View; example: Piece | null }) => {
                 <LetterFile
                   name={file?.name}
                   signedAsIs={!!file && isPdfName(file.name)}
+                  own={writing}
                   problem={fileProblem}
                   onChoose={chosen => {
                     const wrong = problemWithFile(chosen)

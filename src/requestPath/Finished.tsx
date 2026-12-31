@@ -1,12 +1,12 @@
 // The finished piece, at its own address. Its signer can add to it here; anyone can take it with them.
 import { Fragment, useCallback, useState } from 'react'
 import AfterSending from './AfterSending'
-import { pieceAgain, takeDown } from './api'
+import { pieceAgain, removeDocument, takeDown } from './api'
 import { Icon } from './icons'
 import { Vouch } from './AsPer'
 import AskLink from './AskLink'
 import Embed from './Embed'
-import { askedFor, forgetSigned, signerKey } from './keys'
+import { askedFor, authoredKey, forgetSigned, signerKey, tokenOf } from './keys'
 import { checkAuth } from '../utils/authUtils'
 import { PersonLink, PieceView } from './PieceView'
 import Tools from './Tools'
@@ -141,7 +141,11 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
           signerKey={key}
           onAdded={refresh}
           onDelete={async () => {
+            // The PDF they put there themselves goes too; one they were sent stays with whoever sent it.
+            const token = tokenOf(piece.id)
+            const own = authoredKey(token)
             await takeDown(piece.id, key)
+            if (token && own) await removeDocument(token, own)
             forgetSigned(piece.id)
             setGone(true)
           }}
@@ -153,7 +157,9 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
   }
   return (
     <main className={wide}>
-      <h1 className='heading with-link'>{piece.on.name}</h1>
+      <h1 className='heading with-link'>
+        {piece.letter ? view.words.asked.replace('{name}', () => piece.on.name) : piece.on.name}
+      </h1>
       <PersonLink href={piece.on.link} />
       <div className='finished'>
         <PieceView piece={piece} />
@@ -161,13 +167,6 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
       {/* Most who open this only read it. The person it is about finds their name here, on any device. */}
       {taking ? (
         <Tools piece={piece} one={view.words.one} embedShown />
-      ) : piece.letter ? (
-        <div className='take'>
-          <a href={piece.letter.pdf} target='_blank' rel='noopener noreferrer'>
-            <Icon name='file' />
-            PDF
-          </a>
-        </div>
       ) : (
         <button type='button' className='button plain wide for-them' onClick={() => setTaking(true)}>
           <Icon name='download' />

@@ -453,6 +453,9 @@ body {
 .rq .note .icon {
   color: var(--blue);
 }
+.rq .note.public {
+  margin: 0 0 18px;
+}
 .rq .form > .note {
   margin-top: 0;
 }

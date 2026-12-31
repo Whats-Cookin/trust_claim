@@ -7,7 +7,7 @@ import Edit from './Edit'
 import Embed from './Embed'
 import { Icon } from './icons'
 import { requestAgain } from './api'
-import { isAuthored, keepSent, sentOn, tokenOf } from './keys'
+import { authoredKey, keepSent, sentOn, tokenOf } from './keys'
 import { PieceView } from './PieceView'
 import { CopyButton, hasShareSheet, LinkedIn, OwnApps, share } from './sharing'
 import type { Piece, RequestDocument, View } from './types'
@@ -80,7 +80,7 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
   const pieceBox = useRef<HTMLDivElement>(null)
   const message = `${view.words.tell}\n${piece.address}`
   // Whoever started a letter themselves has yet to send it; anyone else answered a person who sees it.
-  const [authored] = useState(() => !!token && isAuthored(token))
+  const [authored] = useState(() => !!authoredKey(token))
   const tell = `Send it to ${piece.on.name}`
 
   const onSent = () => {

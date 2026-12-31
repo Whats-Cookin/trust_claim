@@ -96,9 +96,7 @@ const App = () => {
   // A testimonial invite goes to someone who has never seen the app; give them
   // the page and nothing else.
   const isInvitePage =
-    location.pathname.startsWith('/t/') ||
-    location.pathname.startsWith('/t2/') ||
-    location.pathname.startsWith('/e/')
+    location.pathname.startsWith('/t/') || location.pathname.startsWith('/t2/') || location.pathname.startsWith('/e/')
 
   const globalStyles = (
     <GlobalStyles
@@ -108,6 +106,7 @@ const App = () => {
           height: '0'
         },
         body: {
+          ...(isEmbedPage && { background: 'transparent !important' }),
           msOverflowStyle: 'none',
           scrollbarWidth: 'none'
         }
@@ -147,7 +146,7 @@ const App = () => {
             flexDirection: 'column',
             flex: 1,
             minHeight: '100vh',
-            backgroundColor: theme => theme.palette.pageBackground,
+            backgroundColor: theme => (isEmbedPage ? 'transparent' : theme.palette.pageBackground),
             fontSize: 'calc(3px + 2vmin)',
             overflow: 'auto',
             width: '100%',
@@ -164,7 +163,8 @@ const App = () => {
               alignItems: isMediumScreen || isLoginPage || isRegisterPage ? 'center' : 'stretch',
               justifyContent: 'flex-start',
               width: '100%',
-              paddingTop: isNavbarVisible && !isLoginPage && !isRegisterPage && !isInvitePage ? '64px' : '0'
+              paddingTop:
+                isNavbarVisible && !isLoginPage && !isRegisterPage && !isInvitePage && !isEmbedPage ? '64px' : '0'
             }}
           >
             <Routes>

@@ -2,12 +2,11 @@
 // and no camera starts, until its button is pressed, and any of them can be left alone.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { FormEvent, InputHTMLAttributes } from 'react'
-import { signedInVia } from '../utils/authUtils'
 import { addTo, askForCode, linkHolder, problemOf } from './api'
 import type { Addition } from './api'
 import { Icon } from './icons'
 import Pad from './Pad'
-import { SignIns } from './SignIns'
+import { hasSession, SignIns } from './SignIns'
 import type { Provider } from './SignIns'
 import type { Piece } from './types'
 import YourVideo from './YourVideo'
@@ -91,7 +90,7 @@ const Additions = ({ piece, one, here, emailCodes, signerKey, onAdded }: Additio
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has(SIGNED_IN)) return
     window.history.replaceState(null, '', here)
-    if (signedInVia() && !piece.signIns.some(s => s.with === 'Bluesky')) add({ signIn: true })
+    if (hasSession('Bluesky') && !piece.signIns.some(s => s.with === 'Bluesky')) add({ signIn: true })
   }, [])
 
   const submit = (event: FormEvent) => {

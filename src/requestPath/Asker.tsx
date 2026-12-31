@@ -239,8 +239,7 @@ const Asker = ({ page, accessKey }: { page: RequestPage; accessKey: string }) =>
         {!count && (
           <p className='note'>
             {!file.there && 'The same link works for everyone you ask. '}
-            {words.many[0].toUpperCase() + words.many.slice(1)} show up on this page
-            {view.letter ? ', and are public.' : '.'}
+            {words.many[0].toUpperCase() + words.many.slice(1)} show up on this page , and are public.
           </p>
         )}
       </div>

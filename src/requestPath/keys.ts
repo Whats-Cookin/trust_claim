@@ -112,8 +112,9 @@ export const isAsker = (token: string): boolean => read<Asked[]>(ASKED, []).some
 /** A letter its author started here, with nobody asking. They sign it, so it is not kept with what was asked. */
 export const keepAuthored = (token: string, key: string) =>
   write(AUTHORED, [{ token, key }, ...read<{ token: string; key: string }[]>(AUTHORED, [])])
-export const isAuthored = (token: string): boolean =>
-  read<{ token: string }[]>(AUTHORED, []).some(a => a.token === token)
+/** The key to the file they put there, for a letter they started. */
+export const authoredKey = (token?: string): string | undefined =>
+  read<{ token: string; key: string }[]>(AUTHORED, []).find(a => a.token === token)?.key
 
 export const signerKey = (id: number): string | undefined => {
   const kept = read<Signed[]>(SIGNED, [])
