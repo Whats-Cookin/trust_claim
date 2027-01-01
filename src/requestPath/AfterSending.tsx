@@ -7,7 +7,7 @@ import Edit from './Edit'
 import Embed from './Embed'
 import { Icon } from './icons'
 import { requestAgain } from './api'
-import { keepSent, sentOn, tokenOf } from './keys'
+import { authoredKey, keepSent, sentOn, tokenOf } from './keys'
 import { PieceView } from './PieceView'
 import { CopyButton, hasShareSheet, LinkedIn, OwnApps, share } from './sharing'
 import type { Piece, RequestDocument, View } from './types'
@@ -79,6 +79,8 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
   const [sent, setSent] = useState(() => sentOn(piece.id))
   const pieceBox = useRef<HTMLDivElement>(null)
   const message = `${view.words.tell}\n${piece.address}`
+  // Whoever started a letter themselves has yet to send it; anyone else answered a person who sees it.
+  const [authored] = useState(() => !!authoredKey(token))
   const tell = `Send it to ${piece.on.name}`
 
   const onSent = () => {
@@ -110,7 +112,9 @@ const AfterSending = ({ view, piece, emailCodes, signerKey, onAdded, onDelete, c
   }
   return (
     <>
-      <h1 className='heading'>{sent ? `Thank you, ${piece.name}` : `Signed. ${piece.on.name} can see it.`}</h1>
+      <h1 className='heading'>
+        {sent ? `Thank you, ${piece.name}` : authored ? 'Signed' : `Signed. ${piece.on.name} can see it.`}
+      </h1>
       <div className='send-on'>
         {/* On a phone the one button says who to tell. */}
         {!hasShareSheet() && <h2 className='heading small'>{tell}</h2>}

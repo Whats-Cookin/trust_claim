@@ -20,13 +20,15 @@ interface LetterFileProps {
   name?: string
   /** They sign it as it is, or change it first. */
   signedAsIs?: boolean
+  /** Whoever adds it writes and signs it too. */
+  own?: boolean
   busy?: boolean
   problem?: string
   onChoose: (file: File) => void
   onRemove: () => void
 }
 
-const LetterFile = ({ name, signedAsIs, busy, problem, onChoose, onRemove }: LetterFileProps) => {
+const LetterFile = ({ name, signedAsIs, own, busy, problem, onChoose, onRemove }: LetterFileProps) => {
   const input = useRef<HTMLInputElement>(null)
   return (
     <div className='letter-file'>
@@ -53,7 +55,15 @@ const LetterFile = ({ name, signedAsIs, busy, problem, onChoose, onRemove }: Let
           <button type='button' className='as-link' disabled={busy} onClick={onRemove}>
             Remove
           </button>
-          <span className='hint'>{signedAsIs ? 'They sign it as it is.' : 'They can change it before they sign.'}</span>
+          <span className='hint'>
+            {own
+              ? signedAsIs
+                ? 'You sign it as it is.'
+                : 'You can change it before you sign.'
+              : signedAsIs
+              ? 'They sign it as it is.'
+              : 'They can change it before they sign.'}
+          </span>
         </div>
       ) : (
         <button type='button' className='add-file' disabled={busy} onClick={() => input.current?.click()}>

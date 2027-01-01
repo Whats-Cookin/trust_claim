@@ -1,12 +1,12 @@
 // The finished piece, at its own address. Its signer can add to it here; anyone can take it with them.
 import { Fragment, useCallback, useState } from 'react'
 import AfterSending from './AfterSending'
-import { pieceAgain, takeDown } from './api'
+import { pieceAgain, removeDocument, takeDown } from './api'
 import { Icon } from './icons'
 import { Vouch } from './AsPer'
 import AskLink from './AskLink'
 import Embed from './Embed'
-import { askedFor, forgetSigned, signerKey } from './keys'
+import { askedFor, authoredKey, forgetSigned, signerKey, tokenOf } from './keys'
 import { checkAuth } from '../utils/authUtils'
 import { PersonLink, PieceView } from './PieceView'
 import Tools from './Tools'
@@ -141,7 +141,11 @@ const Finished = ({ view, piece: loaded, emailCodes }: { view: View; piece: Piec
           signerKey={key}
           onAdded={refresh}
           onDelete={async () => {
+            // The PDF they put there themselves goes too; one they were sent stays with whoever sent it.
+            const token = tokenOf(piece.id)
+            const own = authoredKey(token)
             await takeDown(piece.id, key)
+            if (token && own) await removeDocument(token, own)
             forgetSigned(piece.id)
             setGone(true)
           }}
